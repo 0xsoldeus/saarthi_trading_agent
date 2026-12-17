@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+: "${AGE_RECIPIENT:?provide the age PUBLIC recipient key}"
+[[ "$AGE_RECIPIENT" == age1* ]]
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+dest=runtime/backups/"$stamp".dump.age
+test ! -e "$dest"
+trap 'rm -f "$dest.part"' EXIT
+sh ops/compose exec -T postgres pg_dump -U postgres -Fc --no-owner --schema=research saarthi | age -r "$AGE_RECIPIENT" > "$dest.part"
+mv "$dest.part" "$dest"
+sha256sum "$dest" > "$dest.sha256"
+echo "$dest"

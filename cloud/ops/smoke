@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+test "$(python3 -c 'import json;print(json.load(open("cloud/runtime/config.json"))["source"])')" = demo
+dc(){ sh cloud/ops/compose "$@"; }
+dc config --quiet
+dc up -d --build --wait --wait-timeout 240
+dc exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+dc exec -T alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+dc exec -T worker python -m cloud.worker once
+dc exec -T worker python -m cloud.worker verify
+dc exec -T worker python - <<'PY'
+import json,urllib.request,time
+def get(u):
+    with urllib.request.urlopen(u,timeout=5) as r:return r.read()
+assert b'saarthi_demo 1' in get('http://localhost:9108/metrics')
+for i in range(24):
+    try:
+        data=json.loads(get('http://prometheus:9090/api/v1/query?query=saarthi_universe'))
+        if float(data['data']['result'][0]['value'][1])>0:break
+    except (IndexError,OSError):pass
+    time.sleep(5)
+else:raise RuntimeError('No worker metrics in Prometheus')
+PY
+curl --fail --silent http://127.0.0.1:3000/api/health
+test -s cloud/runtime/reports/latest.html
+echo "Demo smoke checks passed"

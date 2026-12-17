@@ -1,0 +1,5 @@
+services:
+  alertmanager:
+    secrets: [telegram]
+secrets:
+  telegram: {file: ./runtime/secrets/telegram}

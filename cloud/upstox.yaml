@@ -1,0 +1,5 @@
+services:
+  worker:
+    secrets: [upstox]
+secrets:
+  upstox: {file: ./runtime/secrets/upstox}

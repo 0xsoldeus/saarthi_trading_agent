@@ -1,0 +1,14 @@
+*
+!engine.py
+!inputs.py
+!desk.py
+!launch.py
+!evidence.py
+!bot.py
+!upstox_data.py
+!desk.html
+!cloud/
+cloud/*
+!cloud/worker.py
+!cloud/__init__.py
+!cloud/Dockerfile

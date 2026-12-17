@@ -1,0 +1,134 @@
+{
+  "uid": "saarthi-3",
+  "title": "Options research",
+  "tags": [
+    "saarthi",
+    "research"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Synthetic mode \u00b7 1 = demo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_demo",
+          "refId": "A",
+          "legendFormat": "Synthetic mode \u00b7 1 = demo"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Observed chains",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_chains",
+          "refId": "A",
+          "legendFormat": "Observed chains"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Median ATM IV",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_median_iv_pct",
+          "refId": "A",
+          "legendFormat": "Median ATM IV"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Median spread",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_median_spread_pct",
+          "refId": "A",
+          "legendFormat": "Median spread"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

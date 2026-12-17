@@ -1,0 +1,163 @@
+{
+  "uid": "saarthi-4",
+  "title": "Paper portfolio",
+  "tags": [
+    "saarthi",
+    "research"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Synthetic mode \u00b7 1 = demo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_demo",
+          "refId": "A",
+          "legendFormat": "Synthetic mode \u00b7 1 = demo"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Journal enabled",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_paper_enabled",
+          "refId": "A",
+          "legendFormat": "Journal enabled"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Open paper names",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_paper_positions",
+          "refId": "A",
+          "legendFormat": "Open paper names"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Paper NAV in INR",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_paper_nav",
+          "refId": "A",
+          "legendFormat": "Paper NAV in INR"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Research pause",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_paused",
+          "refId": "A",
+          "legendFormat": "Research pause"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

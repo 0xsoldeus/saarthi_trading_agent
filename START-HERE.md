@@ -1,5 +1,6 @@
-# Saarthi 0.4
+# Saarthi 0.5
 
+For cloud deployment, see [cloud/README.md](cloud/README.md). The sections below cover the local applications.
 **No installation** — open Saarthi-Lite.html in a modern desktop browser. It starts with invented examples. Use New analysis → Save practice prices to see the format, or choose your own file and select Analyse file. A local import clears all demo accounts and option observations. Use Backtests to change the rules and Export JSON to save the analysis before closing the tab. Lite does not save files automatically, check a second provider, run a paper journal, access an AI model or place orders. Single-source runs always display a review pause. This is deliberate. All Lite results are diagnostic.
 
 **Full version** — extract to a new directory, start Start.cmd with Python 3.11+ installed and follow README.md. Use a fresh journal. A prior paper ledger may contain decisions from a different strategy version. No live orders. The browser-only version and the full release share the same basic equity rule. Lite uses JavaScript floating point and the full version uses Python. Small rounding differences are possible. Historical comparison results and practice ending NAV agreed in release tests. Browser layout and the Windows packaging script remain unverified.

@@ -1,0 +1,107 @@
+name: saarthi
+x-basic: &basic
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+services:
+  postgres:
+    <<: *basic
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: saarthi
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+    secrets: [admin_password, db_password]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./ops/init-db.sh:/docker-entrypoint-initdb.d/01-research.sh:ro
+    networks: [storage]
+    mem_limit: 1500m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d saarthi"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  worker:
+    <<: *basic
+    build:
+      context: ..
+      dockerfile: cloud/Dockerfile
+    user: "${DESK_UID:?run bootstrap}:${DESK_GID:?run bootstrap}"
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PGHOST: postgres
+      SAARTHI_RUNTIME: /runtime
+      SAARTHI_SECRETS: /run/secrets
+      METRICS_BIND: 0.0.0.0
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 3g
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    volumes:
+      - ./runtime/config.json:/runtime/config.json:ro
+      - ./runtime/data:/runtime/data:ro
+      - ./runtime/reports:/runtime/reports
+      - ./runtime/state:/runtime/state
+    secrets: [db_password]
+    networks: [storage, metrics, outbound]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:9108/health',timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+  prometheus:
+    <<: *basic
+    image: prom/prometheus:v3.17.0
+    networks: [metrics]
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=30d","--storage.tsdb.retention.size=1GB"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/rules.yml:/etc/prometheus/rules.yml:ro
+      - series:/prometheus
+    mem_limit: 1200m
+  alertmanager:
+    <<: *basic
+    image: prom/alertmanager:v0.35.1
+    networks: [metrics, notifications]
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml","--storage.path=/alertmanager","--cluster.listen-address="]
+    volumes:
+      - ./runtime/alerts.yml:/etc/alertmanager/alertmanager.yml:ro
+      - notifications:/alertmanager
+    mem_limit: 256m
+  grafana:
+    <<: *basic
+    image: grafana/grafana:13.4.0
+    networks: [metrics, ui]
+    ports: ["127.0.0.1:3000:3000"]
+    secrets: [grafana_password]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_SERVER_ROOT_URL: http://localhost:3000
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./monitoring/source.yaml:/etc/grafana/provisioning/datasources/saarthi.yaml:ro
+      - ./monitoring/provider.yaml:/etc/grafana/provisioning/dashboards/saarthi.yaml:ro
+      - ./monitoring/dashboards:/opt/dashboards:ro
+    mem_limit: 1200m
+networks:
+  storage: {internal: true}
+  metrics: {internal: true}
+  outbound: {}
+  notifications: {}
+  ui: {}
+volumes:
+  database: {}
+  grafana: {}
+  series: {}
+  notifications: {}
+secrets:
+  db_password: {file: ./runtime/secrets/db_password}
+  admin_password: {file: ./runtime/secrets/admin_password}
+  grafana_password: {file: ./runtime/secrets/grafana_password}

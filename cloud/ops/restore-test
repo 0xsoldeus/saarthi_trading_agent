@@ -1,0 +1,10 @@
+#!/bin/bash
+# Read decrypted dump from stdin. Test only against a disposable database.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+db=restore_check_$$
+pg() { sh ops/compose exec -T postgres "$@"; }
+pg createdb -U postgres "$db" </dev/null
+trap 'pg dropdb -U postgres "$db" </dev/null' EXIT
+pg pg_restore -U postgres --no-owner --exit-on-error -d "$db"
+pg psql -U postgres -d "$db" -v ON_ERROR_STOP=1 -c 'SELECT COUNT(*) FROM research.runs;' </dev/null

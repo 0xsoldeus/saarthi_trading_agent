@@ -5,3 +5,12 @@ broker/
 snapshots/
 __pycache__/
 HALT
+cloud/runtime/
+cloud/terraform/.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+*.pem
+.env.*
+*.dump
+*.age

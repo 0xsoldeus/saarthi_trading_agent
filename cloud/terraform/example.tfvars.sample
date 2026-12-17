@@ -1,0 +1,6 @@
+region              = "YOUR_HOME_REGION"
+availability_domain = "YOUR_AVAILABILITY_DOMAIN"
+compartment_id      = "ocid1.compartment..."
+image_id            = "ocid1.image..."
+ssh_public_key      = "ssh-ed25519 REPLACE_WITH_PUBLIC_KEY"
+admin_cidr          = "192.0.2.1/32"

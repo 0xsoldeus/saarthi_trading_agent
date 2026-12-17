@@ -1,0 +1,134 @@
+{
+  "uid": "saarthi-2",
+  "title": "Opportunity review",
+  "tags": [
+    "saarthi",
+    "research"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Synthetic mode \u00b7 1 = demo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_demo",
+          "refId": "A",
+          "legendFormat": "Synthetic mode \u00b7 1 = demo"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Screen matches",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_candidates",
+          "refId": "A",
+          "legendFormat": "Screen matches"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Contract groups",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_contracts",
+          "refId": "A",
+          "legendFormat": "Contract groups"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Matched documents",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_matched",
+          "refId": "A",
+          "legendFormat": "Matched documents"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

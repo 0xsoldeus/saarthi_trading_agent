@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+set -- -f compose.yaml "$@"
+if [ -s runtime/secrets/upstox ]; then
+  shift 2
+  set -- -f compose.yaml -f upstox.yaml "$@"
+fi
+if [ -s runtime/secrets/telegram ]; then
+  set -- -f telegram.yaml "$@"
+fi
+if [ -s runtime/secrets/watchdog ]; then
+  set -- -f watchdog.yaml "$@"
+fi
+exec docker compose --env-file runtime/compose.env "$@"

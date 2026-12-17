@@ -1,0 +1,192 @@
+{
+  "uid": "saarthi-5",
+  "title": "Strategy replay",
+  "tags": [
+    "saarthi",
+    "research"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Synthetic mode \u00b7 1 = demo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_demo",
+          "refId": "A",
+          "legendFormat": "Synthetic mode \u00b7 1 = demo"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Historical NAV",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_replay_nav",
+          "refId": "A",
+          "legendFormat": "Historical NAV"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Double cost NAV",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_stress_nav",
+          "refId": "A",
+          "legendFormat": "Double cost NAV"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyINR",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Worst drawdown",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_drawdown_pct",
+          "refId": "A",
+          "legendFormat": "Worst drawdown"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Mean exposure",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_mean_exposure_pct",
+          "refId": "A",
+          "legendFormat": "Mean exposure"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Closed trades",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_closed",
+          "refId": "A",
+          "legendFormat": "Closed trades"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

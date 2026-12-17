@@ -1,0 +1,279 @@
+{
+  "uid": "saarthi-6",
+  "title": "System health",
+  "tags": [
+    "saarthi",
+    "research"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "Asia/Kolkata",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Synthetic mode \u00b7 1 = demo",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_demo",
+          "refId": "A",
+          "legendFormat": "Synthetic mode \u00b7 1 = demo"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Worker heartbeat age",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "time() - saarthi_heartbeat_seconds",
+          "refId": "A",
+          "legendFormat": "Worker heartbeat age"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Latest publication age",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "time() - saarthi_last_success_seconds",
+          "refId": "A",
+          "legendFormat": "Latest publication age"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Last attempt failed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_failed",
+          "refId": "A",
+          "legendFormat": "Last attempt failed"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Report due",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_due",
+          "refId": "A",
+          "legendFormat": "Report due"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Storage available",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_disk_free_bytes",
+          "refId": "A",
+          "legendFormat": "Storage available"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Host memory available",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_memory_available_bytes",
+          "refId": "A",
+          "legendFormat": "Host memory available"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Host load \u00b7 1 min",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_load1",
+          "refId": "A",
+          "legendFormat": "Host load \u00b7 1 min"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Manual pause",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "saarthi-prom"
+      },
+      "targets": [
+        {
+          "expr": "saarthi_manual_pause",
+          "refId": "A",
+          "legendFormat": "Manual pause"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No observations"
+        },
+        "overrides": []
+      }
+    }
+  ]
+}

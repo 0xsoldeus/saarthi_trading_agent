@@ -1,0 +1,43 @@
+groups:
+- name: saarthi
+  rules:
+  - alert: ResearchWorkerDown
+    expr: up{job="saarthi"} == 0 or absent(up{job="saarthi"})
+    for: 3m
+    labels: {severity: critical}
+    annotations: {summary: "Worker scrape missing. Check service and VM."}
+  - alert: SchedulerStalled
+    expr: time() - saarthi_heartbeat_seconds > 1800
+    for: 2m
+    labels: {severity: critical}
+    annotations: {summary: "Worker is alive but scheduler has stalled."}
+  - alert: ResearchFailed
+    expr: saarthi_failed == 1
+    for: 2m
+    labels: {severity: warning}
+    annotations: {summary: "Run blocked. Inspect local logs, prices, calendar and credentials."}
+  - alert: ReportOverdue
+    expr: saarthi_due == 1 and saarthi_manual_pause == 0
+    for: 35m
+    labels: {severity: critical}
+    annotations: {summary: "Research has remained due for 35 minutes."}
+  - alert: ResearchPaused
+    expr: saarthi_manual_pause == 1 or saarthi_paused == 1
+    for: 1m
+    labels: {severity: warning}
+    annotations: {summary: "Risk or manual pause. Review the journal before resuming."}
+  - alert: StorageLow
+    expr: saarthi_disk_free_bytes < 5368709120
+    for: 5m
+    labels: {severity: warning}
+    annotations: {summary: "Less than 5 GiB of disk space available."}
+  - alert: AlertRoutingDown
+    expr: up{job="alertmanager"} == 0
+    for: 3m
+    labels: {severity: critical}
+    annotations: {summary: "Alertmanager offline. Check external monitoring."}
+  - alert: WatchdogFailed
+    expr: saarthi_watchdog_failed == 1
+    for: 2m
+    labels: {severity: warning}
+    annotations: {summary: "Off-host heartbeat failed. Verify monitoring."}

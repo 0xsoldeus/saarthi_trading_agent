@@ -1,0 +1,13 @@
+route:
+  receiver: telegram
+  group_by: [alertname]
+  group_wait: 30s
+  repeat_interval: 4h
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /run/secrets/telegram
+        chat_id: 123456789
+        send_resolved: true
+        parse_mode: ""
+        message: '{{ .Status }} · {{ .CommonLabels.alertname }} · {{ .CommonAnnotations.summary }}'

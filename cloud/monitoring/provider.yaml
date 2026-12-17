@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: Saarthi
+    folder: Saarthi
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /opt/dashboards

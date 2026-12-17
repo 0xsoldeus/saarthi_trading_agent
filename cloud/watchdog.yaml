@@ -1,0 +1,5 @@
+services:
+  worker:
+    secrets: [watchdog]
+secrets:
+  watchdog: {file: ./runtime/secrets/watchdog}

@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+python3 -m unittest -q
+node check_views.js
+node check_lite.js
+for f in cloud/ops/*; do bash -n "$f"; done
+sandbox=$(mktemp -d)
+trap 'rm -rf "$sandbox"' EXIT
+export SAARTHI_RUNTIME=$sandbox
+unset PGHOST
+python3 -c 'from cloud import bootstrap,worker; bootstrap.init(worker.ROOT)'
+python3 -m cloud.worker once
+python3 -m cloud.worker once
+python3 -m cloud.worker verify
+test -s "$sandbox/reports/latest.html"
