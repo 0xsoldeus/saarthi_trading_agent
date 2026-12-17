@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Saarthi • Research desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172831;font:14px/1.52 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dbe2e5;background:white;padding:9px 13px;border-radius:8px;max-width:100%}button,select{cursor:pointer}button:hover{filter:brightness(.95);border-color:#0b8474}button:disabled{opacity:.5;cursor:default}button{font-weight:600}.go{background:#087765;color:white;border-color:#087765}.danger{color:#ac3727;border-color:#efc6bd}.tiny{font-size:12px;padding:5px 10px}aside{width:216px;background:#10252c;color:#d2dfe1;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:25px 15px;overflow:auto}aside h2{color:white;font-size:23px;margin:0 10px 32px;letter-spacing:-.7px}aside h2 svg{vertical-align:-6px;margin-right:10px}nav button{width:100%;text-align:left;background:none;border:0;color:#becccf;font-weight:500;padding:10px 12px;margin-bottom:3px}nav button:hover{background:#233a42}.active{background:#24514f;color:#fff}nav svg{vertical-align:-4px;margin-right:12px}.navlabel,small{font-size:11px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase}.navlabel{color:#87a0a6;margin:19px 12px 8px}.foot{margin-top:auto;font-size:12px;color:#aac0c3;padding:22px 12px 0}main{margin-left:216px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #e1e6e9;min-height:68px;padding:12px 3.2%}header select{border:0;font-weight:700;background:#f3f6f7}article{max-width:1550px;padding:26px 3.2% 50px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.3}h3{font-size:16px;letter-spacing:-.25px}p,.dim,small,label{color:#60747e}p{margin:6px 0 13px}label{font-size:12px;display:block}label input,label select,textarea{display:block;margin:5px 0 10px;width:100%;color:#16353b}.grid,.split,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}.split{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}section{background:white;border:1px solid #e0e6e8;border-radius:13px;padding:20px;min-width:0;box-shadow:0 2px 3px #1231}section+section:not(.grid section,.split section,.pair section){margin-top:16px}b.num{font-size:clamp(19px,2vw,29px);display:block;letter-spacing:-1px;margin:5px 0}em,.tag{font-size:11px;letter-spacing:.45px;font-style:normal;font-weight:700;color:#08745f;background:#e3f5ee;padding:5px 9px;border-radius:6px;display:inline-block}.gold{background:#fff1d7;color:#905710}.gray{color:#58707b;background:#eef2f4}.neg{color:#b84731}.pos{color:#047660}.scroll{overflow:auto;margin:12px -4px 0}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{white-space:nowrap;border-bottom:1px solid #edf0f1;padding:11px 10px}th{font-size:11px;color:#647681;background:#f6f8f9;letter-spacing:.4px;text-transform:uppercase}td:first-child{font-weight:600}td:last-child{white-space:normal;min-width:94px;overflow-wrap:anywhere}.line{border-bottom:1px solid #e7edef;padding:13px 0}.line:last-child,tr:last-child td{border:0}.line p{margin:3px 0}.note{padding:12px 16px;background:#fff2db;color:#794918;border-radius:9px;margin:12px 0}.plot{width:100%;display:block;margin-top:12px}.link{border:0;color:#087765;padding:3px;background:transparent}.mono{font:12px monospace;overflow-wrap:anywhere}#err{color:#932e21;margin:10px 3%;white-space:pre-line}#busy{position:fixed;bottom:15px;right:15px;background:#10252c;color:white;padding:12px 20px;border-radius:10px}hr{border:0;border-top:1px solid #e1e7ea;margin:15px 0}a{color:#087765}.lead{margin-bottom:18px}.lead p{margin:4px 0}.plain{white-space:pre-line;overflow-wrap:anywhere}.ticker{font-weight:bold;font-size:17px}summary{cursor:pointer;font-weight:600}details{margin:10px 0}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}aside{width:185px;padding:17px 7px}main{margin-left:185px}}
+@media(max-width:760px){aside{position:static;width:auto;padding:10px}aside h2{margin-bottom:6px;font-size:19px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.navlabel,.foot{display:none}main{margin:0}.pair{grid-template-columns:1fr}section{padding:14px}h1{font-size:23px}.grid{gap:9px}article{padding:16px 12px}.num{overflow-wrap:anywhere}}
+@media print{aside,header,button{display:none}main{margin:0}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}}
+</style>
+<aside><h2><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#65dfbf" d="M1 29L13 3H23L11 29Z"/><path fill="#fac568" d="M15 29L23 12L31 29Z"/></svg>Saarthi</h2><nav></nav><div class=foot>Local research desk<br>Paper mode only &nbsp; · &nbsp; 0.4</div></aside>
+<main><header></header><div id=err></div><article>Preparing the research desk…</article></main><div id=busy hidden>Checking data…</div>
+<script>
+const SNAP=null;
+const $=id=>document.getElementById(id),esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const n=(x,k=2)=>x==null?'—':Number(x).toLocaleString('en-IN',{maximumFractionDigits:k,minimumFractionDigits:k}),rs=x=>'₹'+n(x),pct=x=>x==null?'—':(x>0?'+':'')+n(x)+'%',sign=x=>x==null?'—':'<span class="'+(x<0?'neg':'pos')+'">'+pct(x)+'</span>',avg=x=>x.reduce((a,b)=>a+b,0)/x.length
+const pages=['Overview','Think tank','Opportunities','Swing analysis','Options lab','Contracts','Companies','Portfolio','Backtests','Risk centre','Data & settings']
+const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9','M3 18l6-7 4 3 8-10M15 4h6v6','M3 4l9 15 9-15 M3 19h18','M3 8l9-5 9 5zM5 10v8m7-8v8m7-8v8M3 21h18','M3 21V4h11v17M14 11h7v10M7 8h3M7 12h3M7 16h3','M3 7h18v14H3zM8 7V3h8v4M3 12h18M11 12v2h2v-2','M4 6v14h17M8 16v-4m5 4V4m5 12V8','M12 2l8 4v7q-1 6-8 9-7-3-8-9V6zM8 12l3 3 5-6','M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6']
+let A,J,S,P=0,H=false,saved=false,working=false,lastQ='',lastAnswer='',timer=null
+const btn=(label,act,cls='')=>'<button class="'+cls+'" onclick="'+act+'">'+label+'</button>',go=(i,label=pages[i],cls='link')=>btn(label,'page('+i+')',cls),tag=(t,c='')=>'<em class="'+c+'">'+esc(t)+'</em>',line=(h,b)=>'<div class=line><strong>'+h+'</strong><p>'+b+'</p></div>',box=(h,b)=>'<section><h3>'+h+'</h3>'+b+'</section>',card=(h,v,b)=>'<section><small>'+h+'</small><b class=num>'+v+'</b><span class=dim>'+b+'</span></section>',grid=(...c)=>'<div class=grid>'+c.join('')+'</div>',split=(x,y,c='split')=>'<div class='+c+'>'+x+y+'</div>',tbl=(head,rows)=>rows.length?'<div class=scroll><table><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>':'<p>No matching records in this dataset.</p>'
+const field=(id,h,v,typ='number',etc='')=>'<label>'+h+'<input id="'+id+'" type="'+typ+'" value="'+esc(v)+'" '+etc+'></label>',select=(id,h,vals,v,act='')=>'<label>'+h+'<select id="'+id+'" onchange="'+act+'">'+vals.map(([x,t])=>'<option value="'+esc(x)+'" '+(x==v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'
+const series=()=>A.prices[S],watch=()=>A.watch.find(x=>x[0]==S),status=r=>tag(r[1],r[1]=='REVIEW'?'':'gray')
+function plot(arr,second=[],labels=[],zero=false){
+ if(arr.length<2)return '<p>Insufficient observations.</p>'
+ let all=arr.concat(second),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.09||1;hi+=pad;lo-=pad
+ let y=v=>20+(hi-v)/(hi-lo)*193,x=i=>89+565*i/(arr.length-1),pts=v=>v.map((z,i)=>x(i).toFixed(2)+','+y(z).toFixed(2)).join(' ')
+ let out='<svg class=plot viewBox="0 0 675 254"><defs><linearGradient id=shade x2="0" y2="1"><stop stop-color="#1eaa8a" stop-opacity=".18"/><stop offset="1" stop-color="#1eaa8a" stop-opacity=".01"/></linearGradient></defs>'
+ for(let i=0;i<5;i++){let val=hi-i*(hi-lo)/4;out+='<path stroke="#e4ebee" d="M89 '+y(val)+'H654"/><text x="79" y="'+(y(val)+4)+'" fill="#657b86" font-size="13" text-anchor="end">'+n(val,Math.abs(val)>999?0:2)+'</text>'}
+ out+='<polygon points="89,213 '+pts(arr)+' 654,213" fill="url(#shade)"/>'
+ if(zero&&lo<0&&hi>0)out+='<path stroke="#b64830" stroke-dasharray="6 4" d="M89 '+y(0)+'H654"/>'
+ if(second.length)out+='<polyline fill="none" stroke="#d49b3d" stroke-width="2" points="'+pts(second)+'"/>'
+ out+='<polyline fill="none" stroke="#087965" stroke-width="2.7" stroke-linejoin="round" points="'+pts(arr)+'"/>'
+ for(let i=0;i<3&&labels.length;i++)out+='<text x="'+[89,372,654][i]+'" text-anchor="'+['start','middle','end'][i]+'" y="241" fill="#60747e" font-size="13">'+esc(labels[Math.round((labels.length-1)*i/2)])+'</text>'
+ return out+'</svg>'
+}
+function choose(s,i=3){S=s;lastAnswer='';lastQ='';page(i)}
+function radar(rows){return tbl('Symbol|Close|Day|vs 50d|Screen|Evidence',rows.map(r=>{let v=A.prices[r[0]];return [btn(r[0],"choose('"+r[0]+"')",'link'),rs(v.at(-1)),sign(100*(v.at(-1)/v.at(-2)-1)),sign(r[3]),status(r),esc(r[6])]}))}
+function overview(){
+ let v=series(),up=A.watch.filter(r=>r[3]>0).length,c=A.watch.filter(r=>r[1]=='REVIEW').length,f=A.facts[S]
+ return grid(card('Above 50-day mean',up+' / '+A.watch.length,'Selected universe'),card('For review',c,'Screen matches'),card('Contracts',A.cases.length,'Grouped by case'),card('Replay drawdown',n(A.base.drawdown_pct)+'%','Peak to trough'))+
+ split(box('<div class=row><span>'+S+' &nbsp; '+rs(v.at(-1))+'</span>'+sign((v.at(-1)/v.at(-2)-1)*100)+'</div>','<p>Closing price in INR &nbsp; · &nbsp; Last 90 sessions</p>'+plot(v.slice(-90),[],A.days.slice(-90))),
+ box('Research briefing',line('01 &nbsp; Market breadth',n(100*up/A.watch.length,0)+'% of the loaded universe is above its 50-session mean.')+line('02 &nbsp; '+S,esc(watch()[6])+'. '+(f?'Free cash flow of ₹'+n(f.fcf)+' crore.':'Annual accounts missing.'))+line('03 &nbsp; Risk check',A.blocked?'Resolve the review pause before continuing.':'The replay reserves 1% of initial capital per slot. No broker orders.')+go(1,'Open think tank →')))+
+ box('<div class=row>Opportunity radar'+go(2,'View all →')+'</div>',radar(A.watch.slice(0,5)))
+}
+function thesis(){
+ let r=watch(),f=A.facts[S],v=series(),ev=A.events.filter(e=>e[1]==S),cs=A.cases.filter(c=>c.symbol.split(', ').includes(S))
+ return [['Technical view',S+' closed at '+rs(v.at(-1))+', '+pct(r[3])+' versus its 50-session mean. '+r[6]+'.'],
+ ['Accounts',f?'Reported '+f.date+'. Free cash flow ₹'+n(f.fcf)+' crore. ROCE proxy '+pct(f.roce)+'. P/E '+n(f.pe)+'. '+(f.stale?'Accounts are stale.':''):'No annual filing loaded. Valuation is unavailable.'],
+ ['Events',ev.length+' tagged headlines and '+cs.length+' contract groups. '+cs.map(x=>x.status).join(', ')+' No revenue assumed.'],
+ ['Bear case','A close below '+rs(avg(v.slice(-10)))+' would be below the current 10-session exit line. '+(f&&f.peer&&f.pe>f.peer?'P/E exceeds the sector median. ':'')+'Gaps, crowding and earnings revisions can invalidate the setup.'],
+ ['Risk decision',r[1]+'. '+r[6]+'. '+(A.demo?'Synthetic data only. ':'')+'Research as of '+A.asof+'. No loss guarantee.']]
+}
+function think(){return split(box('Committee notes · '+S,thesis().map(t=>line(esc(t[0]),esc(t[1]))).join('')),box('Ask about '+S,'<p>Use a topic shortcut or ask about the selected company.</p>'+['Why this status?','What are the risks?','What do earnings show?','Any awards?'].map((t,i)=>btn(t,'answer('+i+')','tiny')).join(' ')+'<textarea rows=3 id=q placeholder="Ask about the selected symbol">'+esc(lastQ)+'</textarea>'+btn('Ask rules','answer(-1)','go')+'<div id=answer class=plain>'+esc(lastAnswer)+'</div><hr><details><summary>Optional local AI</summary><p>Requires Ollama running locally with an installed offline model. Only the selected metrics and question go to localhost. Verify the answer.</p>'+field('model','Installed model name','','text')+btn('Ask local model','askModel()')+' '+btn('Run three reviews','askModel(true)')+'</details>'))}
+function answer(i){
+ let q=$('q').value.toLowerCase(),k=[4,3,1,2][i]
+ if(i<0)k=/risk|downside|bear|invalid/.test(q)?3:/award|tender|news|contract/.test(q)?2:/earning|valuation|profit|cash|debt|roce/.test(q)?1:/trend|price|technical/.test(q)?0:/why|status|reject|review/.test(q)?4:-1
+ lastAnswer=k<0?'I can explain status, trend, risk, valuation and contracts. Select the ticker above.':thesis()[k].join(' · ');$('answer').textContent=lastAnswer
+}
+async function askModel(committee=false){let q=$('q').value;lastQ=q;let id=A.id,s=S;let res=await api({op:'ask',q,s,id,committee,model:$('model').value});if(res&&S==s&&A.id==id&&$('answer'))$('answer').textContent=lastAnswer='Unverified model commentary\n'+res}
+function swing(){let v=series(),r=watch(),w=A.config.window;return grid(card('Close',rs(v.at(-1)),S),card('Prior high',rs(Math.max(...v.slice(-w-1,-1))),w+' closing prices'),card('Exit line',rs(avg(v.slice(-10))),'10-session mean'),card('Turnover','₹'+n(r[2])+' cr','20-session proxy'))+split(box('Close and 50-session mean','<p>Green · close &nbsp; Gold · moving average</p>'+plot(v.slice(49),v.slice(49).map((x,i)=>avg(v.slice(i,i+50))),A.days.slice(49))),box('Decision record',status(r)+line('Screen',esc(r[6]))+line('200-session distance',pct(r[4]))+line('PKScreener',esc(r[5]))+go(1,'See counterarguments →')))}
+function options(){
+ let opts=A.options.filter(o=>o.date==A.asof)
+ if(!opts.length)return box('Option chain unavailable','<p>Use the full release to load a matching dated options.csv with paired bid and ask quotes.</p>'+go(10))
+ return split(box('Expiry payoff simulator',select('contract','Long one lot · selected pair',opts.map((o,i)=>[i,o.symbol+' · '+o.expiry+' · '+o.strike]),0,'payoff()')+select('strategy','Structure',[['both','Long straddle'],['call','Long call'],['put','Long put']],'both','payoff()')+field('fees','Total assumed fees in ₹',0,'number','min=0 oninput="payoff()"')+'<div id=legs></div>'),box('Profit or loss at expiry','<div id=pay></div>'),'pair')+
+ box('Implied minus realized variance','<p>Ex-post comparison using supplied spot observations through expiry. Squared volatility points. Irregular or missing data can distort this estimate. Never used to select a trade.</p>'+tbl('Symbol|From|Expiry|IV %|Realized %|Difference',A.variance.slice(-6).reverse().map(r=>[...r.slice(0,3),...r.slice(3).map(x=>n(x))])))+
+ box('Observed straddle marks','<p>Fixed strike and expiry, entry asks to next available bids. Missing exits excluded. Before fees. Overlapping observations cannot be added as portfolio returns.</p>'+tbl('Symbol|From|To|Strike|Expiry|Change',A.marks.slice(-10).reverse().map(m=>[esc(m.symbol),m.start,m.end,m.strike,m.expiry,rs(m.pnl_before_fees)])))
+}
+function payoff(){
+ let o=A.options.filter(o=>o.date==A.asof)[+$('contract').value],k=o.strike,t=$('strategy').value,call=t!='put',put=t!='call',fee=+$('fees').value
+ if(fee<0||!Number.isFinite(fee)){ $('pay').textContent='Use non-negative fees.';return}
+ let debit=(call*o.call+put*o.put)*o.lot+fee,step=Math.max(k*.15,1.25*debit/o.lot),xs=Array.from({length:101},(_,i)=>Math.max(0,k-step)+i*(step+Math.min(k,step))/100)
+ let value=x=>(call*Math.max(x-k,0)+put*Math.max(k-x,0))*o.lot-debit
+ $('legs').innerHTML=line('Premium plus fees · maximum loss',rs(debit)+' for '+o.lot+' units')+line('Expiry break-even',[(put&&k>debit/o.lot)?rs(k-debit/o.lot):'',call?rs(k+debit/o.lot):''].filter(Boolean).join(' / ')||'None')+line('Ask per unit','Call '+rs(o.call)+' · Put '+rs(o.put))
+ $('pay').innerHTML=plot(xs.map(value),[],xs.map(x=>n(x,0)),true)+'<p>Horizontal axis · underlying at expiry. Vertical axis · ₹ per lot.</p>'+line('ATM pair analytics · both legs','IV '+n(o.iv_pct)+'% · Rank '+n(o.rank)+' · Percentile '+n(o.percentile)+' · Skew '+n(o.skew_pp)+' pp')+line('Straddle Greeks · one lot','Δ '+n(o.delta,3)+' · Γ '+n(o.gamma,5)+' · Vega '+n(o.vega)+' per IV point')+line('Straddle model · before fees','Risk-neutral profit probability '+n(o.prob)+'% · one-lot gamma exposure '+rs(o.gammaMove)+' per 1% move. Neither a win-rate forecast nor market-wide dealer positioning.')+'<p>Mid-quote IV, zero dividends. One-day minimum. No order or margin calculation.</p>'
+}
+function contracts(){return box('Procurement evidence','<p>Notice → signed award → issuer filing. A matching value does not establish revenue or cash collection.</p>'+tbl('Case|Issuer|Status|₹ crore|Updated',A.cases.map(r=>[esc(r.case),esc(r.symbol),tag(r.status,r.status=='DOCUMENTS MATCH'?'':'gold'),esc(r.crore),esc(r.latest.slice(0,10))]))+A.cases.map(c=>c.documents.length?'<details><summary>'+esc(c.case)+' · Source records</summary>'+c.documents.map(d=>line(esc(d.stage)+' · '+esc(d.available_at),esc(d.url))).join('')+'</details>':'').join(''))+box('Corporate and public notices',tbl('Date|Symbol|Stage|Headline|Source',A.events.map(x=>x.map(esc))))}
+function companies(){return box('Annual accounts • non-financial companies','<p>₹ crore except ratios. Comparison uses the latest published row through '+A.asof+'. A peer median requires at least two other profitable peers.</p>'+tbl('Symbol|Sector|Sales growth|P/E|Peer P/E|ROCE*|D/E|FCF|FCF yield',Object.entries(A.facts).map(([s,f])=>[btn(s,"choose('"+s+"',6)",'link'),esc(f.sector),sign(f.growth),n(f.pe),n(f.peer),pct(f.roce),n(f.de),n(f.fcf),pct(f.yieldPct)])))+box('Source · '+S,A.facts[S]?line(esc(A.facts[S].date)+' '+(A.facts[S].stale?'· STALE':''),esc(A.facts[S].source))+'<p>* EBIT divided by year-end debt plus equity. Free cash flow uses cash from operations less capex. Sales growth compares annual releases 270–460 days apart.</p>':'<p>Supply fundamentals.csv for this issuer.</p>')}
+function portfolio(){
+ let hs=Object.entries(A.holdings),sum=f=>hs.reduce((z,[s,h])=>z+f(h),0),v=sum(h=>h.price*h.q),c=sum(h=>h.cost*h.q)
+ return grid(card('Holdings',rs(v),'Excludes cash'),card('Cost',rs(c),'Imported average'),card('Unrealized',rs(v-c),'Before tax and fees'),card('HHI',v?n(sum(h=>(h.price*h.q/v)**2)*10000,0):'—','10,000 = one name'))+
+ box('Imported holdings',tbl('Symbol|Shares|Cost each|Latest|Weight|Unrealized',hs.map(([s,h])=>[s,h.q,rs(h.cost),rs(h.price),n(h.price*h.q/v*100)+'%',rs((h.price-h.cost)*h.q)])))+
+ box('Realized FIFO lots','<p>Long equities only. Net of supplied charges, before tax. Export JSON for the full lot record.</p>'+tbl('Symbol|Buy|Sell|Shares|Days|Net ₹',A.sales.slice(-20).reverse().map(r=>[...r.slice(0,5),rs(r[5])])))+
+ box('Forward paper journal','<p>Separate from holdings and historical replays. Each advance settles the previous session’s queued decisions at the supplied open and records new ones. Requires checked files and consecutive sessions.</p>'+(SNAP||A.demo?tag('Full application with checked inputs required','gold'):btn('Record '+A.asof,'advance()','go'))+(J&&!A.demo?line('Journal cash '+rs(J.cash),esc(JSON.stringify(J.pending)))+tbl('Session|NAV|Fills|Next open',J.history.slice(-30).reverse().map(x=>[x.day,rs(x.nav),esc(JSON.stringify(x.fills)),esc(JSON.stringify(x.pending))])):''))
+}
+async function advance(){if(A.demo||H||A.quality.length)return alert('Resolve the data check or pause first.');let j=await api({op:'paper',id:A.id});if(j){J=j;page(7)}}
+function parameters(){let c=A.config;return '<div class=grid>'+field('capital','Capital ₹',c.capital)+field('limit','Drawdown pause % · up to 5',c.limit)+field('bps','Cost per side · basis points',c.bps)+select('window','Breakout sessions',[10,20,40].map(x=>[x,x]),c.window)+'</div>'}
+function backtests(){
+ let b=A.base,c=A.config
+ return box('Price-only simulation','<div class=note>Historical check · The default 20-session rule lost 0.48% in a separate 12-stock test from March 2016 through December 2021. No demonstrated edge. See Validation.html in the release.</div>'+parameters()+btn('Run backtest','run(true)','go')+'<p>Next open · four slots at 1% each · idle cash earns zero. Events, holdings and annual accounts excluded.</p>')+
+ grid(card('Final NAV',rs(b.nav),pct(100*(b.nav/c.capital-1))),card('Drawdown',pct(b.drawdown_pct),'Closing NAV'),card('Double fees',rs(A.stress.nav),'Stress test'),card('Fills',b.trades.length,'Entries and exits'))+
+ grid(card('Mean exposure',n(b.mean_exposure)+'%','Closing invested share'),card('Closed trades',b.closed,'Win rate '+pct(b.win_pct)),card('Over budget',b.unaffordable,'Signals below one share'),card('Cancelled',b.cancelled,'Opening cost above cap'))+
+ box('Net liquidation value','<p>Green · strategy &nbsp; '+(A.bench.length?'Gold · 4% initial benchmark allocation, 96% cash':'No benchmark supplied')+'</p>'+plot(b.curve,A.bench,A.days.slice(50)))+
+ box('Walk-forward tests','<p>Independent 40-session windows, at least 20 observations in the last. Each starts in cash. After 60 earlier simulated sessions, choose the highest past ending NAV among 10, 20 and 40 sessions. Earlier tests use 20. Do not compound these rows.</p>'+tbl('Start|End|Lookback|Net change|Drawdown|Fills',A.folds.map(x=>[...x.slice(0,3),rs(x[3]),pct(x[4]),x[5]])))+
+ box('Last 30 simulated fills',tbl('Session|Symbol|Side|Shares|Open|Realized',b.trades.slice(-30).reverse().map(x=>[...x.slice(0,4),rs(x[4]),x[5]==null?'—':rs(x[5])])))
+}
+function risks(){return split(box('Research controls',line('Manual pause',H?'Active':'Inactive')+btn(H?'Resume research':'Pause new candidates','halt()','danger')+line('Drawdown guard',A.config.limit+'% · observed at session close. Gaps can exceed this threshold.')+line('Simulation cap',rs(A.config.capital*.01)+' per entry · four slots · no leverage')+line('Execution','No broker order routes. Pausing does not close real positions.')),box('Data checks',(A.quality.length?A.quality.map(x=>line('Review',esc(x))).join(''):'<p>Calendar and reference rows agree. Verify provider independence.</p>')+line('Simulation pause','Base '+A.base.paused+' · Stress '+A.stress.paused)+line('Run fingerprint',esc(A.id))+go(10,'Change inputs →')),'pair')+box('File fingerprints',Object.entries(A.files).map(([x,h])=>line(esc(x),'<span class=mono>'+esc(h)+'</span>')).join('')||'<p>Generated practice data</p>')}
+const schemas={bars:'date,symbol,open,close,volume',reference:'date,symbol,open,close,volume',fundamentals:'date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',holdings:'symbol,quantity,average_cost',trades:'date,symbol,side,quantity,price,charges',benchmark:'date,close',contracts:'case_id,symbol,stage,available_at,crore,url',events:'date,symbol,kind,title,source',options:'date,expiry,symbol,spot,strike,side,lot,bid,ask,rate',sessions:'date',pkscreener:'date,Stock'}
+function settings(){
+ let today=new Date(Date.now()+19800000).toISOString().slice(0,10)
+ return box('Start an analysis',select('mode','Source',[['demo','Practice • invented companies'],['upload','Import CSV files'],['folder','Read the data folder'],['broker','OpenAlgo + Upstox'],...(saved?[['saved','Last saved import']]:[])],A.demo?'demo':'saved','sourceChanged()')+
+ '<div id=external>'+field('end','Last completed trading session · IST',A.demo?today:A.asof,'date')+
+ '<div id=upload><label>Choose all files for this run together<input type=file multiple accept=".csv" id=files></label><p>Use the exact template names. A successful import replaces the saved input set. Keep backups.</p></div><div id=broker><label>Instrument mapping JSON<textarea id=mapping placeholder="Enter verified ticker and NSE instrument key pairs"></textarea></label><p>Uses OPENALGO_APIKEY and UPSTOX_TOKEN set outside this app. Connect OpenAlgo to a separate provider. No login or order placement.</p></div><div id=folder><label><input type=checkbox id=feeds style="width:auto;display:inline"> Read trusted RSS sources from data/feeds.json</label></div></div>'+parameters()+btn('Start analysis','run(false)','go')+' <span id=auto></span><p>Data is saved unencrypted in the private folder on this computer. Do not share it.</p>')+
+ box('Download CSV templates','<p>Use UTF-8, one row per record, dates as YYYY-MM-DD. Include 65+ aligned days in bars.csv. Single-source input produces a diagnostic report only.</p>'+Object.keys(schemas).map(k=>btn(k+'.csv',"download('"+k+".csv',schemas['"+k+"']+'\\n')",'tiny')).join(' '))+
+ box('Daily briefing','<p>While this tab and server stay open, read the data folder once after 17:15 IST on weekdays. Supply dated files first. A holiday or missing file can block the run. This never advances the paper ledger.</p>'+btn(timer?'Stop daily refresh':'Enable folder refresh','schedule()'))
+}
+function sourceChanged(){let m=$('mode').value;for(let id of ['external','upload','folder','broker'])$(id).hidden=!(id=='external'?m!='demo':id=='upload'?['upload','broker'].includes(m):m==id)}
+function download(name,txt){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function page(i){
+ P=i;window.scrollTo(0,0)
+ document.querySelector('nav').innerHTML=pages.map((t,j)=>({0:'Workspace',2:'Research',7:'Manage'}[j]?'<div class=navlabel>'+({0:'Workspace',2:'Research',7:'Manage'}[j])+'</div>':'')+go(j,'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[j]+'"/></svg>'+t,i==j?'active':'')).join('')
+ document.querySelector('header').innerHTML='<div class=row>'+tag(A.demo?'Synthetic demo':'Historical data',A.demo?'gold':'gray')+'<span class=dim>'+A.asof+' &nbsp; / &nbsp; NSE</span></div><div class=row><select aria-label="Selected company" onchange="choose(this.value,P)">'+Object.keys(A.prices).map(s=>'<option '+(s==S?'selected':'')+'>'+s+'</option>').join('')+'</select>'+btn('Export JSON',"download('Saarthi-'+A.id+'.json',JSON.stringify({analysis:A,journal:A.demo?null:J},null,2))",'tiny')+go(10,'New analysis','go')+'</div>'
+ let render=[overview,think,()=>box('Ranked by screen status, then distance above the 50-day mean',radar(A.watch)),swing,options,contracts,companies,portfolio,backtests,risks,settings][i]
+ document.querySelector('article').innerHTML='<div class="row lead"><div><h1>'+pages[i]+'</h1><p>'+(A.demo?'Practice workspace with invented prices and issuers.':'As-of research only. Check sources and timestamps.')+'</p></div>'+tag(A.blocked?'Review paused':'No live orders',A.blocked?'gold':'')+'</div>'+(SNAP?'<div class=note>Interactive sample · Open Start.cmd in the full release for imports, reruns and local AI.</div>':'')+(A.blocked?'<div class=note>Watchlist suppressed. '+go(9,'Inspect risk checks')+'</div>':'')+render()
+ if(P==4&&$('contract'))payoff()
+ if(P==10)sourceChanged()
+ if(SNAP)document.querySelectorAll('button').forEach(b=>{if(/run\(|askModel|halt\(|schedule\(/.test(b.getAttribute('onclick')||''))b.disabled=true})
+}
+async function api(body){
+ if(working||SNAP)return
+ working=true;$('busy').hidden=false;$('err').textContent=''
+ try{let r=await fetch('/api',{method:'POST',headers:{'X-Desk':'__NONCE__','Content-Type':'application/json'},body:JSON.stringify(body)});let x=await r.json();if(!r.ok)throw Error(x.error);return x}
+ catch(e){$('err').textContent='Request blocked · '+e.message+'. '+(A?'Previous report remains visible. Check the date.':'');window.scrollTo(0,0)}
+ finally{working=false;$('busy').hidden=true}
+}
+function show(x,i){A=x.a;J=x.journal;H=x.halt;saved=x.saved;S=Object.hasOwn(A.prices,S)?S:A.watch[0][0];lastAnswer='';lastQ='';page(i)}
+async function run(same){
+ let cfg=Object.fromEntries(['capital','bps','limit','window'].map(k=>[k,Number($(k).value)]))
+ let mode=same?(A.demo?'demo':'saved'):$('mode').value
+ let body={op:'run',...cfg,mode,end:same?A.asof:$('end').value,files:{}}
+ if(mode=='broker')body.mapping=$('mapping').value
+ if(mode=='folder')body.feeds=$('feeds').checked
+ if(['broker','upload'].includes(mode))for(let file of $('files').files){
+ let key=file.name.toLowerCase().replace(/\.csv$/,'')
+ if(!Object.hasOwn(schemas,key)||Object.hasOwn(body.files,key))return alert('Use unique CSV template names such as bars.csv.')
+ body.files[key]=await file.text()
+ }
+ let x=await api(body);if(x)show(x,same?8:0)
+}
+async function halt(){if(SNAP||working)return;if(H&&!confirm('Resume research screens?'))return;if(await api({op:'halt',on:!H})){let x=await api({op:'initial'});if(x)show(x,9)}}
+function schedule(){
+ if(timer){clearInterval(timer);timer=null;page(10);return}
+ if(!confirm('Allow daily folder refresh while this window is open? It will replace the saved import on success.'))return
+ let last=''
+ timer=setInterval(async()=>{let now=new Date(Date.now()+19800000),d=now.toISOString().slice(0,10)
+ if(working||last==d||now.getUTCDay()%6==0||now.getUTCHours()*60+now.getUTCMinutes()<1035)return
+ last=d;let x=await api({op:'run',...A.config,mode:'folder',end:d});if(x)show(x,0)},60000);page(10)
+}
+async function init(){let x=SNAP||await api({op:'initial'});if(x)show(x,0);else document.querySelector('article').innerHTML=btn('Start fresh practice session',"api({op:'run',mode:'demo',capital:100000,bps:20,limit:3,window:20}).then(x=>x&&show(x,0))")}
+init()
+</script></html>

@@ -1,0 +1,129 @@
+{
+  "nse-swing-copilot": [
+    "aishuo07/nse-swing-copilot",
+    "mvs2d/nse-swing-copilot"
+  ],
+  "PKScreener": [
+    "pkjmesra/PKScreener",
+    "webclinic017/PKScreener",
+    "shaashish1/pkscreener",
+    "tempram75-lab/pkscreener",
+    "dr1975mmk/PKScreener",
+    "harshaeethakota-design/PKScreener",
+    "chandu7077/PKScreener",
+    "Committed2/PKScreener",
+    "agrawalshubham665/PKScreener",
+    "jaankit/PKScreener"
+  ],
+  "nse-screener-bot-public": [
+    "Juheb-19/nse-screener-bot-public"
+  ],
+  "finwatch": [
+    "KyleBrian/FinWatch",
+    "vianbas/finwatch",
+    "winsonsutanto10/finwatch",
+    "Jacobsz/finwatch",
+    "mansiapet/Finwatch",
+    "ajige/finwatch",
+    "frankielaroi/finwatch",
+    "S-A-Mbah/FinWatch",
+    "jdsingh122918/finwatch",
+    "PolinkaCh/finWatch"
+  ],
+  "nsefast": [],
+  "autoresearch-trading": [
+    "dietmarwo/autoresearch-trading",
+    "erix/autoresearch-trading",
+    "umi008/autoresearch-trading",
+    "subramanya1997/autoresearch-trading",
+    "owenheidenreich/autoresearch-trading",
+    "Roro253/autoresearch-trading"
+  ],
+  "alpha15-strategy": [
+    "jougon1/alpha15-strategy",
+    "chandreshrabadiya/alpha15-strategy",
+    "gshudhanshu/alpha15-strategy"
+  ],
+  "calendar-spread-strategy": [
+    "neerajgwalani/calendar-spread-strategy"
+  ],
+  "options-strategy-radar": [
+    "85599/options-strategy-radar",
+    "jyotiinfotech2021/options-strategy-radar",
+    "Praveenduraiswamy/options-strategy-radar",
+    "kumawatgovind79-a11y/options-strategy-radar",
+    "mukeshbpatel/options-strategy-radar",
+    "xaxist/options-strategy-radar",
+    "JIMMY1371/options-strategy-radar",
+    "mobidian/options-strategy-radar",
+    "kajaljain9615-sys/options-strategy-radar",
+    "NIKHILDAGA31/options-strategy-radar"
+  ],
+  "MarketMitra-AI": [
+    "85599/MarketMitra-AI",
+    "Jananisshri/Marketmitra-AI",
+    "sowmyavenkateswaran/MarketMitra-AI",
+    "Lanchana08/MarketMitra-AI",
+    "anubhav9236/MarketMitra-AI",
+    "Madhushree-BR/MarketMitra-AI",
+    "kumawatgovind79-a11y/MarketMitra-AI"
+  ],
+  "Trading-Kavach": [
+    "Rahulnmt1/Trading-Kavach"
+  ],
+  "nse-greeks-calculator": [],
+  "optipricer": [
+    "shreyaspachpor/OptiPricer"
+  ],
+  "nsefin": [],
+  "marginism": [
+    "marketcalls/marginism",
+    "TisAvm/marginism",
+    "prnvrai/marginism",
+    "webclinic017/marginism",
+    "ShabbirHasan1/marginism",
+    "laxmicc/marginism",
+    "Siddhant/marginism"
+  ],
+  "nse-span-risk-parser": [
+    "lakshyaverma2414/nse-span-risk-parser"
+  ],
+  "indian-option-mcp": [
+    "devag7/Indian-Option-MCP",
+    "rachit199k/Indian-Option-MCP",
+    "rake93/Indian-Option-MCP",
+    "Prince11592/Indian-Option-MCP",
+    "jenosangma4-blip/Indian-Option-MCP",
+    "pdthekd/Indian-Option-MCP",
+    "hellonihar/Indian-Option-MCP",
+    "n33r4j1910/Indian-Option-MCP",
+    "Raj1984/Indian-Option-MCP",
+    "sachin68418/Indian-Option-MCP"
+  ],
+  "OpenAlgo": [
+    "marketcalls/openalgo",
+    "balajivinodap/openAlgo"
+  ],
+  "factfolio": [
+    "abhijeet1490/factfolio",
+    "lsh36361036-netizen/factfolio",
+    "ThisfactIsHere/FactFolio",
+    "cynicaltiger2/factfolio",
+    "pankajads/factfolio",
+    "Usman1104/FactFolio"
+  ],
+  "stockwise": [
+    "iamsaquib8/stockwise",
+    "KarthikChilumula685/StockWise",
+    "Aniruddhachitte26/StockWise",
+    "hanium-ai-quant/stockwise",
+    "nikhil697/StockWise",
+    "jihadable/stockwise",
+    "Dev240204/Stockwise",
+    "Lucifer1811/StockWise",
+    "Arka-Sengupta/StockWise"
+  ],
+  "oq-broker": [],
+  "oq-backtest": [],
+  "trading-desk": []
+}

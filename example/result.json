@@ -1,0 +1,60 @@
+{
+  "timeline": [
+    [],
+    [
+      {
+        "case": "LCH-156",
+        "symbol": "HAL",
+        "status": "UNCONFIRMED",
+        "crore": null,
+        "latest": "2025-03-28T19:46:00+05:30",
+        "documents": [
+          {
+            "available_at": "2025-03-28T19:46:00+05:30",
+            "stage": "AWARD",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116411",
+            "symbol": "HAL",
+            "crore": "62700"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "case": "LCH-156",
+        "symbol": "HAL",
+        "status": "DOCUMENTS MATCH",
+        "crore": "62700",
+        "latest": "2025-03-28T23:59:59+05:30",
+        "documents": [
+          {
+            "available_at": "2025-03-28T19:46:00+05:30",
+            "stage": "AWARD",
+            "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116411",
+            "symbol": "HAL",
+            "crore": "62700"
+          },
+          {
+            "available_at": "2025-03-28T23:59:59+05:30",
+            "stage": "FILING",
+            "url": "https://nsearchives.nseindia.com/corporate/HAL_28032025201409_LCHorder_28032025.pdf",
+            "symbol": "HAL",
+            "crore": "62700"
+          }
+        ]
+      }
+    ]
+  ],
+  "prices": {
+    "session": "2025-04-01",
+    "prior_close": 4177.45,
+    "opening": 4400.0,
+    "close": 4223.7,
+    "gap_pct": 5.327,
+    "intraday_pct": -4.007
+  },
+  "files": {
+    "contracts.csv": "5ad6d721236cc6e9b16033585a6b8b41e2738dfdc21ca0834d896e363ebbd1d5",
+    "prices.csv": "987e40b67f1a98cb8eeefc4f1f2d9eceeba31196fe2455472197542fc11e9cbe"
+  }
+}

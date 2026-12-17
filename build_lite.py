@@ -1,0 +1,16 @@
+from launch import make,DEFAULT,ROOT
+import json,desk
+def literal(x):return json.dumps(x,ensure_ascii=True,allow_nan=False,separators=(',',':')).replace('<','\\u003c')
+a,x=make(DEFAULT,{})
+snapshot=literal(dict(a=a,journal=None,halt=False,saved=False))
+prices=literal(dict(book=x['book'],days=a['days']))
+html=(ROOT/'desk.html').read_text('utf8')
+html=html.replace('const SNAP=null;',f'const SNAP={snapshot};\nconst PRACTICE={prices};')
+html=html.replace('init()\n</script>',(ROOT/'lite.js').read_text('utf8')+'\ninit()\n</script>')
+html=html.replace('async function run(same){','async function run(same){return liteRun(same);').replace('function settings(){','function settings(){return liteSettings();')
+html=html.replace('if(P==10)sourceChanged()','').replace('run\\(|askModel','askModel')
+html=html.replace('Interactive sample · Open Start.cmd in the full release for imports, reruns and local AI.','Offline edition · Import equity CSVs and rerun tests here. Use the full package for advanced tools.')
+html=html.replace("box('Walk-forward tests',","(A.folds.length?box('Walk-forward tests',").replace("+\n box('Last 30 simulated fills'",":'')+\n box('Last 30 simulated fills'")
+html=html.replace("const pages=", "const pages=")
+html=html.replace('<meta charset=utf-8>',"""<meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">""")
+(ROOT/'Saarthi-Lite.html').write_text(html,encoding='utf8')

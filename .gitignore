@@ -1,0 +1,7 @@
+private/
+.env
+reports/
+broker/
+snapshots/
+__pycache__/
+HALT

@@ -1,0 +1,114 @@
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer as HTTPServer
+from threading import Lock
+LOCK=Lock()
+from pathlib import Path
+import json,secrets,webbrowser,os,tempfile,sys,traceback
+from datetime import datetime
+import desk,inputs,upstox_data
+from engine import check
+from inputs import IST,save
+ASSETS=Path(__file__).resolve().parent
+ROOT=Path(sys.executable).parent if getattr(sys,'frozen',False) else ASSETS
+STORE=ROOT/'private'
+DEFAULT=dict(capital=100000,limit=3,bps=20,window=20,mode='demo')
+def load(name,default=None):
+    f=STORE/name
+    return json.loads(f.read_text('utf8')) if f.exists() else default
+def persist(name,obj):
+    STORE.mkdir(exist_ok=True)
+    save(STORE/name,json.dumps(obj,allow_nan=False))
+def make(p,files):
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)
+        for key,v in files.items():
+            check(key in desk.FILES and isinstance(v,str),'Unknown file type')
+            (path/(key+'.csv')).write_text(v,encoding='utf8')
+        a,x=desk.analyze(p,path)
+        json.dumps(a,allow_nan=False)
+        return a,x
+def action(server,p):
+    op=p['op']
+    if op=='paper':
+        a,x=server.current
+        check(p['id']==a['id'],'Run changed. Refresh.')
+        journal=desk.paper(a,x,load('journal.json'))
+        persist('journal.json',journal)
+        return journal
+    if op=='ask':
+        a,x=server.current
+        check(p['id']==a['id'],'Run changed')
+        if p.get('committee'):
+            return desk.committee(a,p['s'],p['q'],p['model'])
+        return desk.model_review(a,p['s'],p['q'],p['model'])
+    if op=='halt':
+        if p['on']:(ROOT/'HALT').touch()
+        else:(ROOT/'HALT').unlink(missing_ok=True)
+        return True
+    if op=='initial':
+        p=load('settings.json',DEFAULT)
+    else:check(op=='run','Unknown request')
+    cfg={k:p[k] for k in DEFAULT}
+    mode=cfg['mode'];check(mode in ('demo','upload','saved','broker','folder'),'Unknown source')
+    files={}
+    if mode!='demo':
+        cfg['end']=p['end']
+        if mode=='saved':files=load('inputs.json',{})
+        elif mode=='folder':
+            for k in desk.FILES:
+                f=ROOT/'data'/(k+'.csv')
+                if f.exists():files[k]=f.read_text('utf-8-sig')
+            if p.get('feeds'):
+                manifest={}
+                from datetime import date
+                feedrows=inputs.rows(ROOT/'data/events.csv',manifest)
+                for entry in json.loads((ROOT/'data/feeds.json').read_text('utf8')):
+                    feedrows.extend(inputs.feed(entry,date.fromisoformat(cfg['end']),manifest))
+                if feedrows:files['events']=desk.encode(feedrows)
+        else:files=p.get('files',{})
+        if mode=='broker':
+            from datetime import date
+            end=date.fromisoformat(cfg['end'])
+            mapping=json.loads(p['mapping'])
+            check(isinstance(mapping,dict) and 0<len(mapping)<=100 and len(set(mapping.values()))==len(mapping),'Check instrument mapping')
+            files['bars']=desk.encode(inputs.history(list(mapping),end))
+            files['reference']=desk.encode(upstox_data.history(mapping,end))
+        cfg['mode']='saved'
+    a,x=make(cfg,files)
+    if mode not in ('demo','saved'):persist('inputs.json',files)
+    persist('settings.json',cfg)
+    server.current=(a,x)
+    return dict(a=a,journal=load('journal.json'),halt=(ROOT/'HALT').exists(),saved=(STORE/'inputs.json').exists())
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def respond(self,data,mime,code=200):
+        self.send_response(code)
+        self.send_header('Content-Type',mime+'; charset=utf-8')
+        self.send_header('Content-Length',str(len(data)))
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('Content-Security-Policy',"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:")
+        self.end_headers()
+        self.wfile.write(data)
+    def do_GET(self):
+        if self.headers.get('Host')!=self.server.host or self.path!='/':return self.send_error(404)
+        self.respond((ASSETS/'desk.html').read_text('utf8').replace('__NONCE__',self.server.nonce).encode(),'text/html')
+    def do_POST(self):
+        if (self.path!='/api' or self.headers.get('Host')!=self.server.host or self.headers.get('Origin')!='http://'+self.server.host or self.headers.get('X-Desk')!=self.server.nonce):return self.send_error(403)
+        try:
+            length=int(self.headers['Content-Length'])
+            check(0<length<=40000000,'Maximum 40 MB per import')
+            p=json.loads(self.rfile.read(length))
+            with LOCK:
+                if p.get('op') in ('initial','run'):self.server.current=None
+                out=action(self.server,p)
+            self.respond(json.dumps(out,allow_nan=False).encode(),'application/json')
+        except Exception as e:
+            msg=str(e)[:180] if isinstance(e,(ValueError,KeyError,ConnectionError,TimeoutError)) else type(e).__name__
+            self.respond(json.dumps(dict(error=msg)).encode(),'application/json',400)
+if __name__=='__main__':
+    os.chdir(ROOT)
+    with HTTPServer(('127.0.0.1',0),Handler) as srv:
+        srv.host='127.0.0.1:'+str(srv.server_port);srv.nonce=secrets.token_hex(20)
+        print('http://'+srv.host,flush=True)
+        if '--test' not in sys.argv:webbrowser.open('http://'+srv.host)
+        srv.serve_forever()

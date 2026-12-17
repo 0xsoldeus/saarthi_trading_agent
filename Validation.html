@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Saarthi · Breakout study</title>
+<style>body{background:#f4f6f5;color:#16343a;font:16px/1.55 system-ui;margin:auto;max-width:1170px;padding:4vw}header{background:#102e34;color:white;padding:28px;border-radius:16px}small{letter-spacing:1.3px;color:#97e0c5}h1,h2{line-height:1.15}h1{font-size:clamp(26px,4vw,44px);max-width:900px}section{display:flex;gap:14px;flex-wrap:wrap;margin:20px 0}article{padding:18px;background:white;border-top:4px solid #098571;flex:1;min-width:200px}b{font-size:30px;display:block}.red{color:#ae4229}.green,a{color:#05715f}div{overflow:auto}table{border-collapse:collapse;white-space:nowrap;background:white;width:100%;font-size:14px}th,td{text-align:right;padding:10px;border-bottom:1px solid #e5ebea}th{background:#dae9e5}td:first-child{text-align:left}aside{padding:15px;background:#fff1d6}p{max-width:980px}@media print{body{padding:0;font-size:12px}table{font-size:10px}td,th{padding:4px}}</style>
+<header><small>SAARTHI &nbsp; / &nbsp; 0.4 &nbsp; / &nbsp; HISTORICAL TEST</small><h1>The 20-session breakout failed to beat cash after costs.</h1>
+17,784 observations · 12 Indian equities · 1,482 dates · 50 warm-up sessions</header>
+<section><article>Net return, 20 bps each side<b class=red>-0.482%</b>₹1,00,000 → ₹99,517.67</article>
+<article>Double costs<b class=red>-1.518%</b>₹1,00,000 → ₹98,482.17</article>
+<article>Mean exposure<b>1.38%</b>Most capital stayed in cash</article>
+<article>Passive 4% allocation<b class=green>+7.622%</b>Same 12 names, held throughout</article></section>
+<aside>The later period earned +0.114% at the assumed cost and -0.092% at twice that cost. All tested later-period lookbacks lagged both passive comparisons. Keep this rule experimental.</aside>
+<h2>Results by period and cost</h2><div><table><thead><tr><th>Period</th><th>Trading dates</th><th>Lookback</th><th>bps/side</th><th>Net</th><th>4% passive</th><th>Scaled*</th><th>Exposure</th><th>Worst DD</th><th>Closed</th></tr></thead><tr><td>Early</td><td>2016-03-15 → 2019-12-31</td><td>20</td><td>20</td>
+        <td class="red">-0.602%</td><td>+4.162%</td>
+        <td>+1.637%</td><td>1.57%</td><td>-0.946%</td><td>217</td></tr><tr><td>Early</td><td>2016-03-15 → 2019-12-31</td><td>20</td><td>40</td>
+        <td class="red">-1.430%</td><td>+4.130%</td>
+        <td>+1.610%</td><td>1.56%</td><td>-1.733%</td><td>219</td></tr><tr><td>Later</td><td>2020-01-01 → 2021-12-31</td><td>20</td><td>20</td>
+        <td class="green">+0.114%</td><td>+1.788%</td>
+        <td>+0.450%</td><td>1.01%</td><td>-0.761%</td><td>75</td></tr><tr><td>Later</td><td>2020-01-01 → 2021-12-31</td><td>20</td><td>40</td>
+        <td class="red">-0.092%</td><td>+1.764%</td>
+        <td>+0.444%</td><td>1.01%</td><td>-0.844%</td><td>75</td></tr><tr><td>Full</td><td>2016-03-15 → 2021-12-31</td><td>20</td><td>20</td>
+        <td class="red">-0.482%</td><td>+7.622%</td>
+        <td>+2.626%</td><td>1.38%</td><td>-1.326%</td><td>294</td></tr><tr><td>Full</td><td>2016-03-15 → 2021-12-31</td><td>20</td><td>40</td>
+        <td class="red">-1.518%</td><td>+7.576%</td>
+        <td>+2.599%</td><td>1.37%</td><td>-2.229%</td><td>296</td></tr><tr><td>Sensitivity</td><td>2020-01-01 → 2021-12-31</td><td>10</td><td>20</td>
+        <td class="green">+0.367%</td><td>+1.788%</td>
+        <td>+0.522%</td><td>1.17%</td><td>-0.478%</td><td>88</td></tr><tr><td>Sensitivity</td><td>2020-01-01 → 2021-12-31</td><td>40</td><td>20</td>
+        <td class="green">+0.382%</td><td>+1.788%</td>
+        <td>+0.363%</td><td>0.81%</td><td>-0.383%</td><td>55</td></tr></table></div>
+<p>Returns are cumulative percentages of initial cash. One basis point is 0.01%. DD is closing drawdown. Each row starts flat. Full carries positions across the early/later boundary. The later test uses past bars for indicator warm-up. It is retrospective and has no independently reserved holdout.</p>
+<p>* The 4% benchmark buys equal fractional amounts at the first simulated open and sells at the last close. Scaled uses the strategy’s realized average invested percentage as the initial benchmark weight. This retrospective comparison uses information unavailable at inception. Neither benchmark tracks daily risk or whole-share constraints. Cash earns zero. Both pay the same assumed per-side fee.</p>
+<h2>Why the small drawdown needs context</h2>
+<p>Four slots capped at ₹1,000 apiece left little room for higher-priced shares. On 1,082 qualifying symbol-days, a single share cost more than the slot. 4 reserved entries failed the opening cost check. Only 34.01% of 294 closed trades were profitable after estimated costs. The 3% closing drawdown pause did not trigger. Historical drawdown does not bound future losses.</p>
+<h2>Data and reproducibility</h2><p>Source · <a href="https://github.com/Ratnesh-bhosale/NIFTY500_dataset/tree/c2fe39b872488f87f9ea855d6ee79ae372fb4e75/Dataset">Pinned NIFTY500_dataset archive</a>. First 12 numbered files, selected before viewing returns. RELIANCE, TCS, HINDUNILVR, HDFCBANK, HDFC, INFY, KOTAKBANK, BHARTIARTL, ITC, ICICIBANK, SBIN, ASIANPAINT. The original 2012–2021 panel contained 521 invalid rows before 2016, including 499 for HDFC. All names start January 2016. No missing-price imputation. The run used Open, Close and Volume as supplied, excluding Adj Close.</p>
+<p>One archive, retrospective constituents, no independent calendar or corporate-action audit. Historical prices can reflect later splits. No dividends, taxes, queue modelling or actual broker fills. Fixed costs are illustrative. The test bypasses the second-source screen only in the isolated validation script. No membership, filing, contract, options or language-model signals are tested.</p>
+<p>Reproduce with validation.py and matching local source files. validation.json includes normalized input hashes. The 10- and 40-session rows are sensitivity checks, not proposed replacements.</p></html>

@@ -1,0 +1,40 @@
+# Saarthi | Indian market research • v0.2
+
+Read RELEASE.md first. A single price feed now produces a diagnostic report with exit code 2 and suppresses watchlist candidates. The new two-provider workflow and dated contract checks are documented there.
+For personal research. Runs on your computer with Python 3.11+ and its standard library. No model, cloud subscription, trading endpoint, order routing, Telegram, automatic filing or background installation. Internet access is opt-in. A broker credential can carry more privileges than this program uses. Prefer read-only access and never post credentials or portfolio exports.
+
+## First five minutes on Windows
+
+Extract the ZIP. Open demo/index.html for an immediate preview or run Demo.cmd to regenerate it. Alternatively, from a terminal in the extracted directory run the following. On Linux and macOS replace py -3 with python3.
+
+    py -3 -m unittest -v
+    py -3 bot.py --demo
+
+The synthetic example uses invented weekday sessions and artificial expiries. Its results tell you nothing about achievable returns. To use your own data, fill data/bars.csv and run the command below with the last completed session in your file. Replace YYYY-MM-DD throughout. Keep the header. Use UTF-8, decimal points, no thousands separators and ISO dates.
+
+    py -3 bot.py --asof YYYY-MM-DD
+
+Open reports/index.html. The dated JSON holds both ledgers, curves, watchlist, input hashes and option observations. Same input can overwrite a run. This is not tamper-proof storage. The CLI returns nonzero on failure and replaces the current HTML with an unavailable notice. Check the printed status and report date. Old downloaded reports cannot detect later data failures. Put an empty file named HALT in the working folder to suppress watch candidates on the next run. Replays still run. Never run concurrent writers.
+
+## Input choices
+
+* Local CSV is the default. Supply 65+ aligned daily sessions per equity, open and close adjusted consistently and volume in shares. Use a stable symbol per instrument. Validate splits, dividends, suspensions, session calendar, historical membership and delistings externally. Gaps over seven calendar days, inconsistent calendars, zero volume, duplicate keys and future bars block the run. Common missing sessions can pass. Do not drop delisted names to force alignment. This prototype needs a complete panel.
+* OpenAlgo users may set OPENALGO_APIKEY in the process environment and run `py -3 bot.py --openalgo INFY TCS --asof YYYY-MM-DD`. Only the local service on 127.0.0.1 port 5000 is contacted via POST /api/v1/history, interval D, NSE, 540 calendar days. Trust the local server before handing it a key. Check the broker's adjustments and lookback. Supplemental files still come from data.
+* Alternatively set UPSTOX_TOKEN in the process environment. Create mapping.json with verified current instrument keys, e.g. {"YOURSYMBOL":"NSE_EQ|YOUR_ISIN"}. Run `py -3 upstox_data.py bars mapping.json YYYY-MM-DD` then `py -3 bot.py --data broker/YYYY-MM-DD --asof YYYY-MM-DD`. Supplemental files must be placed in that same dated directory. No login automation. Use the broker's official authentication process and verify access entitlements.
+* Optional NIFTY capture during a regular session uses `py -3 upstox_data.py snapshot EXPIRY LOT RATE`. Replace EXPIRY with an ISO date, LOT with the actual contract multiplier for that expiry and RATE with an annual decimal rate. The client keeps paired quotes within 5% of spot and reports rejected pairs. The filename records local IST request time. Weekday and time checks do not identify exchange holidays, stale quotes or halts. Confirm the session, quote timestamps, lot and depth independently. For an EOD study select one consistent snapshot time per session, concatenate verified files under one header into options.csv and run after 17:00 IST. No automatic merging or mixing expiries. The capture itself is intraday. Never treat it as an official close.
+* Optional pkscreener.csv accepts normalized PKScreener output with date,Stock. Supply one bare NSE ticker per row for the report session. Matches are annotations only. No external code executes.
+* Optional events.csv uses the date the information first became available in India. Use NOTICE, AWARD, FILING, RESULT, CANCELLED or UNVERIFIED. Include a source URL or document identifier. Late disclosures belong to the next decision session. Use a sector tag when the beneficiary is unknown. Never assign a tender notice to a winner.
+* For opt-in RSS copy feeds.example.json to feeds.json, edit and add --feeds. The example points to the Indian Income Tax Department tender channel only. Add authorized corporate investor-relations RSS 2.0 URLs in the same format. Only use trusted public URLs. Each entry requires url, keyword and symbol. An empty keyword includes all titles. Only UTF-8 RSS with dated entries is supported. No redirects, credentials, JavaScript, CAPTCHA solving or portal scraping. Feed headlines are unverified text. The inbox is a snapshot. Archive reviewed facts manually in events.csv. Feeds are not a historical point-in-time database.
+* For recurring analysis configure Windows Task Scheduler on your computer to run Python with bot.py --openalgo INFY TCS and optionally --feeds after 17:00 IST on trading days, starting in the extracted folder. Without --asof the current IST date is mandatory. Holidays and expired tokens should fail visibly. Keep broker secrets out of task arguments. No job has been scheduled for you.
+
+## What the numbers mean
+
+The baseline tests one hypothesis. Close above the prior 20 closes and the 50-session average with average close times volume of at least ₹5 crore over 20 sessions. Exit below the current ten-session average. The 200-session distance is descriptive. Recent mapped events within three calendar days block watchlist review candidates. The historical price replay deliberately excludes events and PK labels. Compare these strategies separately before inferring any incremental value.
+
+The simulation starts with illustrative ₹100,000, four slots of ₹1,000 each, no leverage, no derivatives and zero cash yield. Alphabetical ties. Size uses prior close. Simulate next open, cancel if the fill plus fees exceeds the slot. These fills are hypothetical. No queue, partial fill, lower circuit or impact model. Costs of 20 and 40 basis points per side are assumptions, not Indian fee schedules. NAV marks open holdings net of estimated exit costs. At a 3% closing drawdown the simulation permanently blocks entries and tries to liquidate next open. Gaps can exceed any threshold. A 5% personal loss limit cannot be guaranteed. Recomputed history can change signals. There is no persistent broker account or actual portfolio monitor.
+
+Options require positive paired quotes, decimal annual rate, actual lot, CE/PE and a consistent spot per chain. Use European index options only. Black–Scholes, zero dividends, calendar days/365 and mid quotes can bias IV. Net delta, gamma and vega per one volatility point are summed for one long ATM pair and scaled by lot. ATM is the nearest available paired strike within 2% of spot. Skew is nearest 25-delta put IV minus call IV in percentage points within five delta points. No interpolation. Rank uses the previous 252 observations at identical days to expiry and can exceed 0–100 outside that historical range. Percentile uses strict less than. Blank for insufficient or flat history. Weekly series may need years to qualify. No implied claim of 252 consecutive days.
+
+JSON marks compare opening asks with next observed bids at the identical strike, expiry and lot before fees. Null means no comparable pair. Missing exits can bias results. These overlapping marks are not a strategy equity curve. No expiry settlement, dividends, SPAN, short options, POP, GEX, VRP, tax or live P&L. Do not size a trade from these outputs.
+
+See PLAN.md for the validation roadmap and source links. All provider interfaces were tested with mocks only. No licensed data, private company records, tokens or third-party packages are bundled.
