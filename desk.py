@@ -4,11 +4,12 @@ from datetime import date,datetime,timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from functools import lru_cache
+import guard
 import bot,inputs,evidence,engine,upstox_data
 from engine import check,num,symbol,replay,scan,mean
 from inputs import IST,save,rows
 
-FILES=('bars','reference','fundamentals','contracts','events','options','sessions','pkscreener','holdings','benchmark','trades')
+FILES=('bars','reference','fundamentals','contracts','events','options','sessions','pkscreener','holdings','benchmark','trades','risk_events')
 FIELDS=dict(fundamentals='date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',
             holdings='symbol,quantity,average_cost',benchmark='date,close')
 def encode(data):
@@ -128,6 +129,9 @@ def analyze(p,path):
     a['options'].sort(key=lambda r:(r['date'],r['expiry']))
     a['variance']=analytics(a['options'])[-200:]
     a['marks']=[m for m in a['marks'] if m['pnl_before_fees'] is not None][-200:]
+    events=[] if sample else rows(path/'risk_events.csv',a['files'])
+    extra['risk_events']=events
+    guard.attach(a,extra,None,events)
     a['id']=hashlib.sha256(json.dumps([a['input_sha256'],a['config'],a['files']],sort_keys=True).encode()).hexdigest()[:16]
     return a,extra
 

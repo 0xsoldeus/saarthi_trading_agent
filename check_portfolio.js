@@ -1,0 +1,41 @@
+const vm=require('vm'),assert=require('assert'),fs=require('fs')
+const html=fs.readFileSync('Portfolio.html','utf8')
+const code=html.split('<script>')[1].split('</script>')[0]
+const nodes={},get=id=>nodes[id]??={value:'',innerHTML:'',reset(){}}
+const data={},ctx={window:{scrollTo(){}},document:{getElementById:get},location:{protocol:'file:'},
+ localStorage:{getItem:k=>data[k],setItem:(k,v)=>data[k]=v}}
+vm.createContext(ctx)
+const run=s=>vm.runInContext(s,ctx)
+run(code)
+assert.equal(run("compute(exampleBook(),'2025-01-06').positions.map(h=>h.status).join(',')"),'EXIT REVIEW,REVIEW,MONITOR')
+assert.throws(()=>run("compute({version:1,entries:[{...exampleBook().entries[0],side:'SELL'}]},'2025-01-06')"))
+assert.equal(run('doc.entries.length'),0)
+async function main(){
+ const set=x=>Object.entries(x).forEach(([k,v])=>get(k).value=v)
+ set({ticker:'EXAMPLE',day:'2025-01-06',price:'100',qty:'10',fees:0,side:'BUY',budget:100,trail:10,horizon:'LONG',review:'2025-02-10',invalid:'example',thesis:'<img src=x onerror=alert(1)>'})
+ const add=()=>get('entry').onsubmit({preventDefault(){}})
+ await add()
+ assert.equal(run('doc.entries.length'),1)
+ assert(get('summary').innerHTML.includes('Incomplete'))
+ assert(!get('positions').innerHTML.includes('<img'))
+ set({side:'MARK',day:'2025-01-07',price:'89'})
+ await add()
+ assert(get('positions').innerHTML.includes('EXIT REVIEW'))
+ set({side:'SELL',day:'2025-01-08',price:'120',qty:4,fees:4})
+ await add()
+ assert.equal(run('compute(doc,today()).realized'),76)
+ await run('load(true)')
+ assert.equal(run('example'),true)
+ await run('load(false)')
+ assert.equal(run('doc.entries.length'),3)
+ assert.equal(run('compute(doc,today()).positions[0].q'),6)
+ console.log('Portfolio form, isolation, persistence, threshold, escaping and FIFO checks passed')
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
+const csv=['date,symbol,open,close,volume']
+for(let i=1;i<=22;i++)csv.push('2025-01-'+String(i).padStart(2,'0')+',BANYAN,100,'+(i===22?'150,40000':'100,10000'))
+ctx.dataText=csv.join('\n')
+const inspected=run("inspect(dataText,exampleBook(),'2025-02-01')")
+assert(inspected.positions[0].reasons.includes('Rapid rise with unusual volume'))
+assert.equal(inspected.positions[1].status,'NO PRICE')
+assert.equal(inspected.positions[1].price,null)

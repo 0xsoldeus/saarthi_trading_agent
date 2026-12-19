@@ -16,7 +16,7 @@ def measure(days,book,start,end,bps,window,capital):
     net=100*(b['nav']/capital-1)
     return dict(first=str(days[start]),last=str(days[end-1]),sessions=end-start,window=window,capital=capital,bps=bps,
       scaled=round(bench*b['mean_exposure']/4,4),net=round(net,4),passive=round(bench,4),spread=round(net-bench,4),**{k:b[k] for k in ('drawdown_pct','mean_exposure','cancelled','unaffordable','closed','win_pct','paused')})
-def study(folder):
+def read_panel(folder):
     allrows=[];bad={};hashes={}
     for i,s in enumerate(NAMES):
         f=folder/f'{i:03}_{s}.csv'
@@ -38,6 +38,10 @@ def study(folder):
         allrows.extend(bars)
     days,book=market(allrows,date(2021,12,31))
     check(len(book)==12 and days[-1]==date(2021,12,31),'Incomplete panel')
+    return days,book,hashes,bad,allrows
+
+def study(folder):
+    days,book,hashes,bad,allrows=read_panel(folder)
     cut=next(i for i,d in enumerate(days) if d.year==2020)
     result={}
     for name,a,b in [('Early',50,cut),('Later',cut,len(days)),('Full',50,len(days))]:

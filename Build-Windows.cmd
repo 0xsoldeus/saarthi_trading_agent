@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 echo Optional Windows package build. Requires Python and PyInstaller already installed.
-py -3 -m PyInstaller --onedir --name Saarthi --add-data "desk.html;." launch.py
+py -3 -m PyInstaller --onedir --name Saarthi --add-data "desk.html;." --add-data "Portfolio.html;." launch.py
 if errorlevel 1 (
  echo Build failed. Check your Python installation and PyInstaller.
  pause

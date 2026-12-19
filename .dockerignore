@@ -12,3 +12,4 @@ cloud/*
 !cloud/worker.py
 !cloud/__init__.py
 !cloud/Dockerfile
+!guard.py

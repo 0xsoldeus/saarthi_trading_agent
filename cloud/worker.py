@@ -6,7 +6,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import http.client
-import desk, inputs, launch, upstox_data, evidence
+import guard, desk, inputs, launch, upstox_data, evidence
 from engine import check
 from inputs import IST
 
@@ -169,6 +169,10 @@ def metrics(packet):
         chains=len(final),closed=b['closed'],drawdown_pct=b['drawdown_pct'],mean_exposure_pct=b['mean_exposure'],
         replay_nav=b['nav'],stress_nav=a['stress']['nav'],paused=int(a['blocked'] or bool(j and j['paused'])),
         paper_enabled=int(j is not None),paper_positions=len(j['held']) if j else 0)
+    reviews=a.get('guard',{})
+    for k,level in [('exit_reviews','EXIT REVIEW'),('position_reviews','REVIEW'),('missing_prices','NO PRICE')]:
+        out[k]=sum(x['status']==level for x in reviews.get('positions',[]))
+    out['flagged_names']=sum(bool(x['reasons']) for x in reviews.get('flags',{}).values())
     if j:out['paper_nav']=j['history'][-1]['nav']
     if final:
         import statistics
@@ -191,6 +195,8 @@ def process(store,cfg,now,root):
     a,x=launch.make(p,files)
     if not sample:
         check(not a['quality'],'Price or calendar disagreement')
+        if (root/'portfolio.json').exists():
+            guard.bind(a,x,json.loads((root/'portfolio.json').read_text('utf-8-sig')))
         check(not (root/'HALT').exists(),'Paused by operator')
     return store.append(key,a,x,cfg['paper'])
 

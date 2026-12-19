@@ -4,6 +4,7 @@ cd "$(dirname "$0")/../.."
 python3 -m unittest -q
 node check_views.js
 node check_lite.js
+node check_portfolio.js
 for f in cloud/ops/*; do bash -n "$f"; done
 sandbox=$(mktemp -d)
 trap 'rm -rf "$sandbox"' EXIT

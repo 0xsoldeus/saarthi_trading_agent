@@ -41,3 +41,18 @@ groups:
     for: 2m
     labels: {severity: warning}
     annotations: {summary: "Off-host heartbeat failed. Verify monitoring."}
+  - alert: PositionExitReview
+    expr: saarthi_exit_reviews > 0 and saarthi_demo == 0
+    for: 1m
+    labels: {severity: critical}
+    annotations: {summary: "A holding crossed a review threshold. Check the dated private report. No order was sent."}
+  - alert: PortfolioEvidenceReview
+    expr: saarthi_position_reviews > 0 and saarthi_demo == 0
+    for: 2m
+    labels: {severity: warning}
+    annotations: {summary: "A position needs review. Inspect the thesis and evidence in the private report."}
+  - alert: HoldingUnpriced
+    expr: saarthi_missing_prices > 0 and saarthi_demo == 0
+    for: 1m
+    labels: {severity: critical}
+    annotations: {summary: "Portfolio coverage is incomplete. Check market data before relying on valuation."}

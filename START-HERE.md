@@ -1,4 +1,6 @@
-# Saarthi 0.5
+# Saarthi 0.6
+
+**Tracking your investments?** Open Portfolio.html or see [Portfolio reviews](PORTFOLIO.md).
 
 For cloud deployment, see [cloud/README.md](cloud/README.md). The sections below cover the local applications.
 **No installation** — open Saarthi-Lite.html in a modern desktop browser. It starts with invented examples. Use New analysis → Save practice prices to see the format, or choose your own file and select Analyse file. A local import clears all demo accounts and option observations. Use Backtests to change the rules and Export JSON to save the analysis before closing the tab. Lite does not save files automatically, check a second provider, run a paper journal, access an AI model or place orders. Single-source runs always display a review pause. This is deliberate. All Lite results are diagnostic.

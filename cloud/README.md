@@ -1,4 +1,6 @@
-# Saarthi Cloud 0.5
+# Saarthi Cloud 0.6
+
+[Portfolio setup](../PORTFOLIO.md) describes private ledger transfer, dated warning records and aggregate alerts.
 
 This is an end-of-day research service. It has no order endpoints. Start in synthetic mode. Review [the historical study](../Validation.html) before interpreting a breakout. The default strategy lost money after estimated costs on the study panel.
 
@@ -38,7 +40,7 @@ You need an existing OCI account, a home region with A1 capacity, an SSH key pai
 
         ssh -N -L 3000:127.0.0.1:3000 ubuntu@VM_IP
 
-   Visit [Grafana](http://127.0.0.1:3000). Sign in as admin using the generated cloud/runtime/secrets/grafana_password on the VM. Do not publish port 3000. Under Dashboards → Saarthi, check all six boards. Copy the daily private HTML to your laptop using scp with the actual project path, e.g. scp ubuntu@VM_IP:~/saarthi_trading_agent/cloud/runtime/reports/latest.html . . Verify its date and demo label. Published snapshots are static.
+   Visit [Grafana](http://127.0.0.1:3000). Sign in as admin using the generated cloud/runtime/secrets/grafana_password on the VM. Do not publish port 3000. Under Dashboards → Saarthi, check all seven boards. Copy the daily private HTML to your laptop using scp with the actual project path, e.g. scp ubuntu@VM_IP:~/saarthi_trading_agent/cloud/runtime/reports/latest.html . . Verify its date and demo label. Published snapshots are static.
 
 ## Configure research
 

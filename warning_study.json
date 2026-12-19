@@ -1,0 +1,18 @@
+{
+  "sample": "12 equities, overlapping windows. No manipulation labels.",
+  "target": "At least one of the next 10 closes 5% or more below next open",
+  "columns": [
+    "observations",
+    "target_count"
+  ],
+  "counts": {
+    "flagged": [
+      77,
+      21
+    ],
+    "other": [
+      17335,
+      3158
+    ]
+  }
+}

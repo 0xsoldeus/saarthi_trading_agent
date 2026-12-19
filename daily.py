@@ -23,6 +23,9 @@ def daily(now,broker=False,feeds=False,advance=False):
             inbox.extend(inputs.feed(spec,now.date(),{}))
         if inbox:files['events']=desk.encode(inbox)
     a,x=launch.make(cfg,files)
+    if (launch.STORE/'portfolio.json').exists():
+        import guard
+        guard.bind(a,x,launch.load('portfolio.json'))
     out=launch.STORE/'briefings';out.mkdir(parents=True,exist_ok=True)
     stem=a['asof']+'-'+a['id']
     save(out/(stem+'.json'),json.dumps(a,allow_nan=False))

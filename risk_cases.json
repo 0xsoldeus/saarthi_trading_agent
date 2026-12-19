@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Sadhna Broadcast",
+    "published": "2025-05-29",
+    "stage": "SEBI final order",
+    "source": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2025/1748531200132.pdf",
+    "reference": "Conclusion, paragraphs 268–274",
+    "observations": {"public_holders_start":885,"public_holders_end":72509,"promoter_pct_dec_2022":25.58},
+    "lesson": "Compare promotion and volume with disclosed changes in ownership. Later shareholder disclosures cannot be used to predict an earlier move."
+  },
+  {
+    "name": "Safebulls Telegram channel",
+    "published": "2024-04-30",
+    "stage": "SEBI order",
+    "source": "https://www.sebi.gov.in/sebi_data/attachdocs/apr-2024/1714477805852_2.pdf",
+    "reference": "Paragraph 15, Triveni example",
+    "observations": {"quantity":15000,"mean_purchase_inr":241.2,"tip_ist":"14:08","sales_ist":"14:10–14:19","mean_sale_inr":245.9},
+    "lesson": "A promoter of a tip can sell within minutes. Daily prices cannot reconstruct this sequence or identify the seller. This example concerns the tip channel, not misconduct by the issuer."
+  }
+]

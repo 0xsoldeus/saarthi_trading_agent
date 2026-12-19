@@ -1,6 +1,8 @@
-# Saarthi 0.5 • Indian equity and options research
+# Saarthi 0.6 • Indian equity and options research
 
-**Cloud edition** · [Deployment and recovery guide](cloud/README.md). Run a scheduled research worker with PostgreSQL, Prometheus, Grafana and Alertmanager. Synthetic data is the default. Live orders are unavailable. The desktop and Lite engines retain their 0.4 behavior.
+**[My investments](PORTFOLIO.md)** · Download [Portfolio.html](Portfolio.html) for the independent transaction journal, or use My investments in the running desktop app. Includes loss-budget alerts, thesis review dates and historical warning diagnostics.
+
+**Cloud edition** · [Deployment and recovery guide](cloud/README.md). Run a scheduled research worker with PostgreSQL, Prometheus, Grafana and Alertmanager. Synthetic data is the default. Live orders are unavailable. The original price-only replay is retained as a comparison.
 
 Start with START-HERE.md for the no-install Lite edition and historical validation.
 ## Windows quick start

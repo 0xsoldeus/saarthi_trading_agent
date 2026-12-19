@@ -4,7 +4,7 @@ LOCK=Lock()
 from pathlib import Path
 import json,secrets,webbrowser,os,tempfile,sys,traceback
 from datetime import datetime
-import desk,inputs,upstox_data
+import desk,inputs,upstox_data,guard
 from engine import check
 from inputs import IST,save
 ASSETS=Path(__file__).resolve().parent
@@ -28,6 +28,21 @@ def make(p,files):
         return a,x
 def action(server,p):
     op=p['op']
+    if op in ('ledger','record'):
+        from datetime import date
+        doc=load('portfolio.json',dict(version=1,entries=[]))
+        if op=='record':
+            check(p['revision']==len(doc['entries']),'Ledger changed. Reload first.')
+            doc['entries'].append(p['entry'])
+            guard.prepare(doc,datetime.now(IST).date())
+            persist('portfolio.json',doc)
+        current=getattr(server,'current',None)
+        result=dict(doc=doc,review=None,verified=False)
+        if current and not current[0]['demo']:
+            a,x=current
+            result['review']=guard.review(a,x,doc,x.get('risk_events',[]))
+            result['verified']=not a['quality']
+        return result
     if op=='paper':
         a,x=server.current
         check(p['id']==a['id'],'Run changed. Refresh.')
@@ -74,6 +89,8 @@ def action(server,p):
             files['reference']=desk.encode(upstox_data.history(mapping,end))
         cfg['mode']='saved'
     a,x=make(cfg,files)
+    if mode!='demo' and (STORE/'portfolio.json').exists():
+        guard.bind(a,x,load('portfolio.json'))
     if mode not in ('demo','saved'):persist('inputs.json',files)
     persist('settings.json',cfg)
     server.current=(a,x)
@@ -90,8 +107,8 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_GET(self):
-        if self.headers.get('Host')!=self.server.host or self.path!='/':return self.send_error(404)
-        self.respond((ASSETS/'desk.html').read_text('utf8').replace('__NONCE__',self.server.nonce).encode(),'text/html')
+        if self.headers.get('Host')!=self.server.host or self.path not in ('/','/portfolio'):return self.send_error(404)
+        self.respond((ASSETS/('Portfolio.html' if self.path=='/portfolio' else 'desk.html')).read_text('utf8').replace('__NONCE__',self.server.nonce).encode(),'text/html')
     def do_POST(self):
         if (self.path!='/api' or self.headers.get('Host')!=self.server.host or self.headers.get('Origin')!='http://'+self.server.host or self.headers.get('X-Desk')!=self.server.nonce):return self.send_error(403)
         try:

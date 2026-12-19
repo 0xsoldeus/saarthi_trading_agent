@@ -6,7 +6,8 @@ BOARDS={
  'Options research':[('Observed chains','chains'),('Median ATM IV','median_iv_pct','percent'),('Median spread','median_spread_pct','percent')],
  'Paper portfolio':[('Journal enabled','paper_enabled'),('Open paper names','paper_positions'),('Paper NAV in INR','paper_nav','currencyINR'),('Research pause','paused')],
  'Strategy replay':[('Historical NAV','replay_nav','currencyINR'),('Double cost NAV','stress_nav','currencyINR'),('Worst drawdown','drawdown_pct','percent'),('Mean exposure','mean_exposure_pct','percent'),('Closed trades','closed')],
- 'System health':[('Worker heartbeat age','time() - saarthi_heartbeat_seconds','s'),('Latest publication age','time() - saarthi_last_success_seconds','s'),('Last attempt failed','failed'),('Report due','due'),('Storage available','disk_free_bytes','bytes'),('Host memory available','memory_available_bytes','bytes'),('Host load · 1 min','load1'),('Manual pause','manual_pause')]
+ 'System health':[('Worker heartbeat age','time() - saarthi_heartbeat_seconds','s'),('Latest publication age','time() - saarthi_last_success_seconds','s'),('Last attempt failed','failed'),('Report due','due'),('Storage available','disk_free_bytes','bytes'),('Host memory available','memory_available_bytes','bytes'),('Host load · 1 min','load1'),('Manual pause','manual_pause')],
+ 'Position reviews':[('Exit reviews','exit_reviews'),('Other reviews','position_reviews'),('Unpriced holdings','missing_prices'),('Universe warnings','flagged_names')],
 }
 def generate():
     dest=Path(__file__).parent/'monitoring/dashboards'

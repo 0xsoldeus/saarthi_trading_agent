@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Saarthi · My portfolio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui;color:#163439;background:#f2f5f3;font-variant-numeric:tabular-nums}header{background:#102f35;color:white}main,header>div{max-width:1240px;margin:auto;padding:24px 4%}h1,h2,p{margin:0}h1{font:38px Georgia;margin-top:9px}h2{font-size:18px}small{font-size:11px;letter-spacing:1px;font-weight:bold;text-transform:uppercase}header small{color:#9fe4cc}button,select,input,textarea{font:inherit;padding:10px 12px;border:1px solid #d1dedc;border-radius:8px;background:white;color:inherit;min-width:0}button{font-weight:650;cursor:pointer}button:hover{border-color:#479983;background:#e0f2eb}button:disabled{opacity:.5}.primary{color:white;background:#086e60}.primary:hover{background:#165548}label{display:grid;gap:4px;font-size:13px;color:#486264}input,textarea,select{width:100%;color:#17363a}p,summary{color:#547074;font-size:14px;margin:6px 0 12px}summary{cursor:pointer;font-weight:bold}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.grid,.split,.pair{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.split{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:start}.pair{grid-template-columns:1fr 1fr;margin:12px 0}section,article,form{background:white;border:1px solid #dce6e2;border-radius:13px;padding:20px;min-width:0}article b{display:block;font-size:clamp(19px,2vw,27px);overflow-wrap:anywhere}section+section{margin-top:14px}.badge{font-size:11px;font-weight:750;padding:5px 9px;border-radius:5px;display:inline-block;background:#def2e9;color:#106955}.amber,#msg{background:#fff0cf;color:#845805}.red{color:#a02f26;background:#ffe9e4}#msg:not(:empty){padding:12px;margin-top:12px;border-radius:8px}#positions>div{padding:17px 0;border-top:1px solid #e1e8e8;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;font-size:13px;white-space:nowrap;width:100%}td,th{text-align:left;padding:10px;border-bottom:1px solid #e6eded}th{color:#527071}details{margin-top:10px}a{color:#087561}header p{color:#cde3e2}progress{accent-color:#087561;width:100%;height:9px}label[hidden],div[hidden],button[hidden]{display:none}#plan label{margin-bottom:9px}.on{color:#fff;background:#0a6e61}.on:hover{background:#095a50}#summary small{color:#536e71}
+@media(max-width:840px){.split{grid-template-columns:1fr}form{grid-row:1}.grid{grid-template-columns:1fr 1fr}h1{font-size:30px}article{padding:13px}}
+</style></head>
+<body><header><div><div class="row"><small>Saarthi &nbsp; / &nbsp; Personal ledger</small><span class=badge>No orders</span></div>
+<h1>My portfolio</h1><p>Record what you own, why you bought it and what would change your mind.</p></div></header>
+<main><div class=row><div><button id=own>My investments</button> <button id=demo>Try example</button></div>
+<div><button id=backup>Save portfolio.json</button> <button id=restore>Load backup</button><input type=file id=file accept=".json" style="display:none"></div></div>
+<p id=mode></p><div id=msg role=status></div><div id=summary class=grid></div>
+<div class=split><div>
+<section><div class=row><h2>Position reviews</h2><button id=refresh>Refresh</button></div><details id=csvbox><summary>Check holdings against a price CSV</summary><p>Use date,symbol,open,close,volume. Upload one plain CSV with prices through the same completed session. Use 22 or more sessions per stock for pattern checks. Prices stay in this tab only.</p><input type=file id=prices accept=".csv"></details><p id=coverage></p><div id=positions></div></section>
+<section><h2>Activity</h2><div id=activity class=scroll></div><p>Long equities only. The oldest shares sell first. Cost includes acquisition fees. Returns exclude tax, dividends and future selling fees.</p></section>
+<section><h2>Before adding to a position</h2><p>Check operating cash flow against reported profit, recent ownership disclosures and the valuation implied by your entry. A price rise alone cannot identify who is trading.</p><div id=cases></div></section>
+</div><form id=entry>
+<div class=row><h2>New record</h2><span id=kind class=badge></span></div>
+<div class=pair><label>Event<select id=side><option value=BUY>Purchase</option><option value=SELL>Sale</option><option value=PLAN>Update thesis</option><option value=MARK>Closing price</option></select></label><label>Date in India<input id=day type=date required></label></div>
+<label>Equity symbol<input id=ticker maxlength=40 required placeholder="NSE symbol" style="text-transform:uppercase"></label>
+<div id=trade class=pair><label id=qtylabel>Shares<input type=number id=qty min=1 max=1000000000 step=1></label><label>Price per share ₹<input id=price type=number min=.0001 step=any></label></div>
+<label id=feeslabel>Actual charges ₹<input id=fees type=number min=0 step=any value=0></label><p id=amount></p>
+<div id=plan><label>Holding period<select id=horizon><option value=LONG>Long term</option><option value=SWING>Swing</option></select></label>
+<label>Why do I own it?<textarea maxlength=1000 id=thesis rows=2 placeholder="What has to go right?"></textarea></label>
+<label>What would invalidate the thesis?<textarea maxlength=1000 id=invalid rows=2 placeholder="Write a specific, observable change"></textarea></label>
+<div class=pair><label>Total loss budget ₹<input type=number id=budget step=any min=.01></label><label>Trailing decline %<input type=number id=trail min=.01 max=100 step=any></label></div>
+<label>Next review<input type=date id=review></label><p>Each purchase or update sets the plan for the whole position and restarts peak tracking. Limits trigger reviews and cannot cap losses.</p></div>
+<button type=submit class=primary style="width:100%">Record entry</button>
+<p>Record completed transactions only. Check before saving. Your information stays unencrypted on this device. Save a backup after changes.</p>
+</form></div>
+<section><h2>How to read this screen</h2><p>MONITOR means no configured threshold crossed. REVIEW means check the evidence. EXIT REVIEW means a loss limit, a swing drawdown or a material event needs attention. None guarantees a sale or predicts tomorrow’s price. A missing or dated quote can hide losses. In a 12-stock retrospective test, 21 of 77 price-pattern warnings preceded a 5% decline within ten sessions, and 3,158 other such declines had no warning. The test used overlapping windows and did not identify manipulation. Your written thesis is a checklist for you to reassess.</p><p>Manual mode uses only the closing prices you enter. For automatic checks, save portfolio.json and include it in the cloud worker’s private data directory. Review reports after each completed session. Never commit your ledger to GitHub.</p></section></main>
+<script>
+const $=s=>document.getElementById(s),esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]))
+const money=x=>x==null?'—':'₹'+x.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})
+const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10)
+const hosted=location.protocol==='http:'&&location.pathname==='/portfolio'
+const empty=()=>({version:1,entries:[]}),key='saarthi.personal.v1'
+let unsaved=empty(),doc=empty(),example=false,report=null,verified=false,busy=false,ready=false,storage=true
+function requireOK(ok,why){if(!ok)throw Error(why)}
+function validDate(x){return typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x}
+const positive=x=>Number.isFinite(x)&&x>0
+function compute(book,asof){
+ requireOK(book.version===1&&Array.isArray(book.entries)&&book.entries.length<=20000,'Invalid backup')
+ let names=new Map(),ids=new Set(),realized=0
+ for(const e of book.entries){
+  requireOK(validDate(e.date)&&e.date<=asof&&typeof e.symbol==='string'&&/^[A-Z0-9][A-Z0-9&._-]{0,39}$/.test(e.symbol),'Check symbol or date')
+  requireOK(typeof e.id==='string'&&e.id.length>0&&!ids.has(e.id),'Duplicate or missing ID');ids.add(e.id)
+  const h=names.get(e.symbol)||{symbol:e.symbol,lots:[],marks:[],last:''}
+  requireOK(e.date>=h.last,'Enter each issuer’s entries in chronological order');h.last=e.date;names.set(e.symbol,h)
+  if(e.side==='MARK'){requireOK(h.lots.length&&positive(e.price)&&e.price<1e10,'Record a purchase first and a positive price');h.marks=h.marks.filter(m=>m.date!==e.date);h.marks.push(e);continue}
+  if(e.side==='PLAN')requireOK(h.lots.length,'No holding for this update')
+  else{
+   requireOK(['BUY','SELL'].includes(e.side)&&positive(e.price)&&e.price<1e10&&Number.isInteger(e.quantity)&&e.quantity>=1&&e.quantity<=1e9&&e.fees>=0&&Number.isFinite(e.fees)&&e.fees<e.price*e.quantity,'Check shares, price and charges')
+   let q=e.quantity
+   if(e.side==='BUY')h.lots.push({q,cost:e.price+e.fees/q})
+   else{
+    while(q){
+     requireOK(h.lots.length,'The sale exceeds your remaining shares')
+     let a=h.lots[0],used=Math.min(a.q,q);realized+=used*(e.price-e.fees/e.quantity-a.cost)
+     q-=used;a.q-=used;if(!a.q)h.lots.shift()
+    }
+    if(!h.lots.length)h.marks=[]
+    continue
+   }
+  }
+  requireOK(['LONG','SWING'].includes(e.horizon)&&[e.thesis,e.invalid].every(x=>typeof x==='string'&&x.trim()&&x.length<=1000)&&positive(e.budget)&&positive(e.trail)&&e.trail<=100&&validDate(e.review)&&e.review>=e.date,'Complete the investment case, its failure condition, limits and review date')
+  h.plan=e;h.marks=[]
+ }
+ const positions=[]
+ for(const h of names.values()){
+  if(!h.lots.length)continue
+  const q=h.lots.reduce((z,l)=>z+l.q,0),cost=h.lots.reduce((z,l)=>z+l.q*l.cost,0),plan=h.plan,mark=h.marks.at(-1)
+  const r={symbol:h.symbol,q,cost:cost/q,plan,status:'NO PRICE',reasons:['Record a closing price for this holding.']}
+  if(mark){
+   let peak=Math.max(...h.marks.map(m=>m.price)),v=q*mark.price,pnl=v-cost,used=Math.max(0,-pnl)*100/plan.budget,trail=peak*(1-plan.trail/100),why=[],urgent=false
+   if(used>=100){urgent=true;why.push('Loss budget reached')}else if(used>=80)why.push('At least 80% of loss budget used')
+   if(mark.price<=trail){why.push('Closing drawdown threshold reached');urgent=urgent||plan.horizon==='SWING'}
+   if(plan.review<=asof)why.push('Thesis review due')
+   if(mark.date<asof)why.push('Quote predates today. Confirm the last market session.')
+   Object.assign(r,{price:mark.price,value:v,pnl,budget_used:used,trail_line:trail,quote:mark.date,status:urgent?'EXIT REVIEW':why.length?'REVIEW':'MONITOR',reasons:why})
+  }
+  positions.push(r)
+ }
+ return {positions,realized}
+}
+const exampleBook=()=>({version:1,entries:['BANYAN','NEBULA','RIVER'].flatMap((s,i)=>[
+ {id:s+'1',symbol:s,date:'2025-01-02',quantity:10,price:100,fees:0,side:'BUY',thesis:'Example expansion backed by cash flow.',invalid:'Expansion cancelled or funding withdrawn.',review:'2025-06-30',budget:100,trail:10,horizon:i?'LONG':'SWING'},
+ {id:s+'2',symbol:s,date:'2025-01-03',side:'MARK',price:115},
+ {id:s+'3',symbol:s,date:'2025-01-06',side:'MARK',price:[102,91,120][i]}])})
+function render(){
+ const d=example?'2025-01-06':today(),calc=compute(doc,d),latest=doc.entries.map(e=>e.date).sort().at(-1),use=report&&report.asof>=latest
+ let rows=use?report.positions:calc.positions
+ $('kind').textContent=example?'Practice':'Personal';$('own').className=example?'':'on';$('demo').className=example?'on':''
+ $('mode').textContent=example?'Invented example · changes are temporary.':hosted?'Desktop ledger · private/portfolio.json · press Refresh after a new scan.':storage?'Browser ledger · this device only. Export a backup before moving the file.':'Memory only · save a backup before closing.'
+ $('csvbox').hidden=hosted||example;$('restore').hidden=hosted||example;$('backup').disabled=example
+ $('coverage').textContent=use?'Market closes through '+report.asof+' · '+(verified?'Reference rows agree.':'Unverified prices.')+' Check the date.':(report?'Report predates a ledger entry. ':'')+'Manual closes only · no live quotes or automatic data refresh.'
+ const total=k=>rows.reduce((s,r)=>s+r[k],0),missing=rows.filter(r=>r.price==null).length
+ $('summary').innerHTML=[['Open cost',money(rows.reduce((z,r)=>z+r.q*r.cost,0))],['Market value',missing?'Incomplete':money(total('value'))],['Unrealized',missing?'—':money(total('pnl'))],['Realized',money(calc.realized)]].map(x=>'<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>').join('')
+ $('positions').innerHTML=rows.length?rows.map(r=>'<div><div class=row><b>'+esc(r.symbol)+' · '+r.q+' shares</b><span class="badge '+(r.status==='MONITOR'?'':r.status==='EXIT REVIEW'?'red':'amber')+'">'+esc(r.status)+'</span></div><p>Average '+money(r.cost)+' · Close '+money(r.price)+' '+esc(r.quote||'')+' · P&L '+money(r.pnl)+'</p>'+
+ (r.budget_used!=null?'<progress max=100 value="'+Math.min(100,r.budget_used)+'"></progress><p>'+r.budget_used.toFixed(1)+'% of loss budget used · Trail '+money(r.trail_line)+'</p>':'')+
+ esc(r.reasons.join(' · ')||'No configured threshold crossed.')+'<details><summary>'+esc(r.plan.horizon)+' · review '+esc(r.plan.review)+'</summary>'+esc(r.plan.thesis)+'<p>Reassess if '+esc(r.plan.invalid)+'</p></details></div>').join(''):'<p>Record your first purchase or try the example. Enter the closing price separately.</p>'
+ $('activity').innerHTML='<table><tr><th>Date</th><th>Symbol</th><th>Event</th><th>Shares</th><th>Price</th></tr>'+doc.entries.slice(-50).reverse().map(e=>'<tr>'+[e.date,e.symbol,e.side,e.quantity??'—',money(e.price)].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+async function request(data){
+ const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Desk':'__NONCE__'},body:JSON.stringify(data)})
+ const body=await res.json();requireOK(res.ok,body.error||'Request failed');return body
+}
+function localSave(b){unsaved=b;try{localStorage.setItem(key,JSON.stringify(b));storage=true}catch{storage=false}}
+function note(s){$('msg').textContent=s;window.scrollTo(0,0)}
+async function load(sample){
+ if(busy)return
+ busy=true;ready=false
+ try{
+ let b,remote=null
+ if(sample)b=exampleBook()
+ else if(hosted){remote=await request({op:'ledger'});b=remote.doc}
+ else if(!storage)b=unsaved
+ else{try{b=JSON.parse(localStorage.getItem(key)||'null')||empty()}catch{storage=false;b=unsaved}}
+ compute(b,today());example=sample;doc=b;report=remote?.review;verified=remote?.verified;ready=true;reset();render();note('')
+ }catch(e){note(e.message)}finally{busy=false}
+}
+function update(){
+ let side=$('side').value,t=['BUY','SELL'].includes(side),units=+$('qty').value*+$('price').value
+ $('trade').hidden=side==='PLAN';$('qtylabel').hidden=!t;$('feeslabel').hidden=!t;$('plan').hidden=!['BUY','PLAN'].includes(side)
+ $('amount').textContent=t?(side==='BUY'?'Paid ':'Received ')+money(units+(side==='BUY'?1:-1)*Number($('fees').value)):''
+}
+function reset(){$('entry').reset();$('day').value=example?'2025-01-06':today();$('day').max=$('day').value;update()}
+$('entry').oninput=update
+$('entry').onsubmit=async ev=>{
+ ev.preventDefault();if(!ready||busy)return;busy=true
+ try{
+ let e={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),date:$('day').value,symbol:$('ticker').value.trim().toUpperCase(),side:$('side').value}
+ if(e.side!=='PLAN')e.price=+$('price').value
+ if(['BUY','SELL'].includes(e.side)){e.quantity=+$('qty').value;e.fees=+$('fees').value}
+ if(['BUY','PLAN'].includes(e.side)){for(let k of ['thesis','invalid','review','horizon'])e[k]=$(k).value.trim();for(let k of ['budget','trail'])e[k]=+$(k).value}
+ let next={version:1,entries:[...doc.entries,e]}
+ compute(next,example?'2025-01-06':today())
+ if(!example&&hosted){const r=await request({op:'record',revision:doc.entries.length,entry:e});next=r.doc;report=r.review;verified=r.verified}
+ else if(!example){localSave(next);report=null}
+ doc=next;reset();render();note(example?'Recorded in the practice session.':!storage?'Memory only. Export a backup now.':'Entry recorded. No order sent.')
+ }catch(e){note(e.message)}finally{busy=false}
+}
+$('demo').onclick=()=>load(true);$('own').onclick=()=>load(false);$('refresh').onclick=()=>example?render():load(false)
+$('backup').onclick=()=>{if(example)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.download='portfolio.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ try{let f=$('file').files[0];if(!f||hosted||example)return;requireOK(f.size<=10000000,'Backup too large')
+ let b=JSON.parse(await f.text());compute(b,today())
+ if(doc.entries.length&&!confirm('Replace the current browser ledger with this backup? Save the current ledger first.'))return
+ doc=b;report=null;localSave(b);ready=true;render();note('Backup loaded.')
+ }catch(e){note(e.message)}finally{$('file').value=''}
+}
+function inspect(text,book,asof){
+ const lines=text.trim().replace(/^\uFEFF/,'').split(/\r?\n/)
+ requireOK(lines.shift().trim().toLowerCase()==='date,symbol,open,close,volume','Use date,symbol,open,close,volume')
+ const data=new Map()
+ let end=''
+ for(let row of lines){
+  const cols=row.split(',').map(x=>x.trim()),[d,s,o,c,v]=cols
+  requireOK(cols.length===5&&validDate(d)&&d<=asof&&/^[A-Z0-9][A-Z0-9&._-]{0,39}$/.test(s)&&[o,c,v].every(x=>positive(+x)&&+x<1e15),'Invalid row or unfinished date in price history')
+  if(!data.has(s))data.set(s,new Map())
+  requireOK(!data.get(s).has(d),'Duplicate price date')
+  data.get(s).set(d,{d,c:+c,v:+v})
+  if(d>end)end=d
+ }
+ requireOK(end&&book.entries.every(e=>e.date<=end),'Your price history must cover the latest entry')
+ let review=compute(book,end)
+ requireOK(review.positions.length,'Record a purchase first')
+ for(let h of review.positions){
+  const b=[...(data.get(h.symbol)||new Map()).values()].sort((a,b)=>a.d.localeCompare(b.d))
+  const pp=b.filter(x=>x.d>=h.plan.date)
+  if(!pp.length||pp.at(-1).d!==end){
+   Object.assign(h,{status:'NO PRICE',price:null,value:null,pnl:null,quote:'',budget_used:null,trail_line:null,reasons:['Latest CSV close missing']})
+   continue
+  }
+  const price=pp.at(-1).c,pnl=(price-h.cost)*h.q,budget=-Math.min(0,pnl)*100/h.plan.budget,peak=pp.reduce((y,z)=>Math.max(y,z.c),0),trail=peak*(1-h.plan.trail/100)
+  const why=['Single CSV source. Verify the data.']
+  let urgent=budget>=100
+  if(budget>=80)why.push(urgent?'Loss budget reached':'80% of budget used')
+  if(price<=trail){why.push('Closing drawdown threshold reached');urgent=urgent||h.plan.horizon==='SWING'}
+  if(h.plan.review<=end)why.push('Thesis review due')
+  if(h.plan.date<b[0].d)why.push('Peak history incomplete')
+  if(b.length>=22){
+   const prior=b.slice(-21,-1).map(r=>r.v).sort((a,b)=>a-b)
+   const delta=100*(price/b.at(-21).c-1),spike=b.at(-1).v*2/(prior[9]+prior[10]),high=Math.max(...b.slice(-22,-2).map(r=>r.c))
+   const thin=b.slice(-20).reduce((v,r)=>v+r.c*r.v,0)/20<5e7
+   if(delta>=30&&spike>=3)why.push('Rapid rise with unusual volume')
+   if(thin&&(delta>=30||spike>=3))why.push('Thin liquidity alongside unusual trading')
+   if(b.at(-2).c>high&&price<high&&price<=.97*b.at(-2).c)why.push('Failed breakout')
+   if(h.plan.horizon==='SWING'&&price<b.slice(-10).reduce((v,r)=>v+r.c,0)/10)why.push('Below 10-session mean')
+   why.push('20-session move '+delta.toFixed(1)+'% · volume '+spike.toFixed(1)+'× prior median')
+  }else why.push('Fewer than 22 price rows. Pattern checks skipped.')
+  Object.assign(h,{status:urgent?'EXIT REVIEW':'REVIEW',price,value:h.q*price,pnl,quote:end,budget_used:budget,trail_line:trail,reasons:why})
+ }
+ return {positions:review.positions,asof:end}
+}
+$('prices').onchange=async()=>{
+ try{
+  const f=$('prices').files[0];if(!f||example||hosted)return
+  requireOK(f.size<=30000000,'CSV larger than 30 MB')
+  report=inspect(await f.text(),doc,new Date(Date.now()+19800000-17*3600000).toISOString().slice(0,10))
+  verified=false;render();note('CSV applied for this session only. Refresh returns to manual prices.')
+ }catch(e){note(e.message)}finally{$('prices').value=''}
+}
+
+const cases=[
+  {
+    "name": "Sadhna Broadcast",
+    "published": "2025-05-29",
+    "stage": "SEBI final order",
+    "source": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2025/1748531200132.pdf",
+    "reference": "Conclusion, paragraphs 268–274",
+    "observations": {"public_holders_start":885,"public_holders_end":72509,"promoter_pct_dec_2022":25.58},
+    "lesson": "Compare promotion and volume with disclosed changes in ownership. Later shareholder disclosures cannot be used to predict an earlier move."
+  },
+  {
+    "name": "Safebulls Telegram channel",
+    "published": "2024-04-30",
+    "stage": "SEBI order",
+    "source": "https://www.sebi.gov.in/sebi_data/attachdocs/apr-2024/1714477805852_2.pdf",
+    "reference": "Paragraph 15, Triveni example",
+    "observations": {"quantity":15000,"mean_purchase_inr":241.2,"tip_ist":"14:08","sales_ist":"14:10–14:19","mean_sale_inr":245.9},
+    "lesson": "A promoter of a tip can sell within minutes. Daily prices cannot reconstruct this sequence or identify the seller. This example concerns the tip channel, not misconduct by the issuer."
+  }
+]
+$('cases').innerHTML=cases.map(c=>'<details><summary>'+esc(c.name)+' · '+esc(c.published)+'</summary>'+esc(c.lesson)+'<p><a target="_blank" rel="noreferrer" href="'+esc(c.source)+'">'+esc(c.stage)+' · '+esc(c.reference)+'</a></p></details>').join('')
+load(false)
+</script></body></html>
