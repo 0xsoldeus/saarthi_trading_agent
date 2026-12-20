@@ -67,6 +67,11 @@ class Store:
             if hit:return hit
             last=self.execute('SELECT seq,checksum FROM runs ORDER BY seq DESC LIMIT 1').fetchone()
             n,prev=(last[0]+1,last[1]) if last else (1,ZERO)
+            if not analysis['demo']:
+                prefix=key.split(':')[0]+':'
+                prior=self.execute('SELECT session_id FROM runs WHERE session_id LIKE ? AND session_id < ? ORDER BY session_id DESC LIMIT 1',(prefix+'%',key)).fetchone()
+                previous=self.find(prior[0])['analysis'].get('scorecard') if prior else None
+                desk.council.track(analysis,previous)
             state=None
             if advance:
                 row=self.execute("SELECT session_id FROM runs WHERE session_id LIKE 'paper:%' ORDER BY seq DESC LIMIT 1").fetchone()

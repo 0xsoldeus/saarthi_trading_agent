@@ -31,7 +31,7 @@ function plot(arr,second=[],labels=[],zero=false){
  return out+'</svg>'
 }
 function choose(s,i=3){S=s;lastAnswer='';lastQ='';page(i)}
-function radar(rows){return tbl('Symbol|Close|Day|vs 50d|Screen|Evidence',rows.map(r=>{let v=A.prices[r[0]];return [btn(r[0],"choose('"+r[0]+"')",'link'),rs(v.at(-1)),sign(100*(v.at(-1)/v.at(-2)-1)),sign(r[3]),status(r),esc(r[6])]}))}
+function radar(rows){return tbl('Symbol|Close|Day|vs 50d|Screen|Committee|Evidence',rows.map(r=>{let v=A.prices[r[0]];return [btn(r[0],"choose('"+r[0]+"')",'link'),rs(v.at(-1)),sign(100*(v.at(-1)/v.at(-2)-1)),sign(r[3]),status(r),A.council?.[r[0]]?btn(A.council[r[0]].action,"choose('"+r[0]+"',1)",'link'):'—',esc(r[6])]}))}
 function overview(){
  let v=series(),up=A.watch.filter(r=>r[3]>0).length,c=A.watch.filter(r=>r[1]=='REVIEW').length,f=A.facts[S]
  return grid(card('Above 50-day mean',up+' / '+A.watch.length,'Selected universe'),card('For review',c,'Screen matches'),card('Contracts',A.cases.length,'Grouped by case'),card('Replay drawdown',n(A.base.drawdown_pct)+'%','Peak to trough'))+
@@ -47,7 +47,25 @@ function thesis(){
  ['Bear case','A close below '+rs(avg(v.slice(-10)))+' would be below the current 10-session exit line. '+(f&&f.peer&&f.pe>f.peer?'P/E exceeds the sector median. ':'')+'Gaps, crowding and earnings revisions can invalidate the setup.'],
  ['Risk decision',r[1]+'. '+r[6]+'. '+(A.demo?'Synthetic data only. ':'')+'Research as of '+A.asof+'. No loss guarantee.']]
 }
-function think(){return split(box('Committee notes · '+S,thesis().map(t=>line(esc(t[0]),esc(t[1]))).join('')),box('Ask about '+S,'<p>Use a topic shortcut or ask about the selected company.</p>'+['Why this status?','What are the risks?','What do earnings show?','Any awards?'].map((t,i)=>btn(t,'answer('+i+')','tiny')).join(' ')+'<textarea rows=3 id=q placeholder="Ask about the selected symbol">'+esc(lastQ)+'</textarea>'+btn('Ask rules','answer(-1)','go')+'<div id=answer class=plain>'+esc(lastAnswer)+'</div><hr><details><summary>Optional local AI</summary><p>Requires Ollama running locally with an installed offline model. Only the selected metrics and question go to localhost. Verify the answer.</p>'+field('model','Installed model name','','text')+btn('Ask local model','askModel()')+' '+btn('Run three reviews','askModel(true)')+'</details>'))}
+function historyPanel(){
+ const a=A.scorecard
+ if(!a)return '<p>Analyst history is recorded in checked daily and cloud runs. Demo and interactive imports do not build a track record.</p>'
+ const rows=Object.entries(a.groups).map(([key,g])=>[...key.split('|').map(esc),g.n,g.errors,n(100*g.up/g.n,1)+'%',g.scored?n(g.brier_sum/g.scored,3):'—'])
+ return box('Analyst history · whole universe','<p>10-session outcomes grouped by starting trend vs 50-session mean. Support tests a positive close return. Caution and veto test a flat or negative return. This proxy cannot establish wrongdoing. '+a.skipped+' skipped observations.</p>'+
+ (rows.length?tbl('Analyst|Trend|View|Cases|Misses|Up rate|Brier',rows):'<p>Waiting for directional views to mature over ten sessions.</p>')+
+ '<details><summary>Recent misses</summary>'+tbl('From|To|Symbol|Analyst|View|Return %',a.misses.slice().reverse().map(r=>r.map(esc)))+'</details>')
+}
+function panelReview(){
+ const c=A.council?.[S]
+ if(!c)return '<p>Open the full desktop edition to run the committee on imported prices.</p>'
+ const count=k=>c.views.slice(0,10).filter(v=>v.stance===k).length
+ const summary=grid(card(c.held?'Holding review':'New position',esc(c.action),c.veto?'New entries blocked':'Research only'),card('Evidence coverage',(10-c.missing.length)+' / 10','Specialists with inputs'),card('Supporting',count('SUPPORT'),'Rule checks'),card('Concerns',count('CAUTION')+count('VETO'),'Includes specialist vetoes'))
+ return summary+box('Investment committee · '+esc(S),'<p>As of '+esc(A.asof)+' · 12 rule-based reviews. A veto blocks new paper entries. Missing evidence counts as an abstention. No automatic sales. Reload after editing My investments.</p>'+
+ line('Risk decision',esc(c.views[11].reason))+line('Challenge',esc(c.views[10].reason))+
+ tbl('Analyst|View|Evidence and reasoning|Source',c.views.map((v,i)=>[esc((i+1)+'. '+v.name),tag(v.stance,['CAUTION','VETO'].includes(v.stance)?'gold':'gray'),esc(v.reason),esc(v.source||'—')]))+
+ '<p>These views share data. Counts are descriptive and carry no calibrated probability of profit.</p>')+historyPanel()
+}
+function think(){return panelReview()+split(box('Committee notes · '+S,thesis().map(t=>line(esc(t[0]),esc(t[1]))).join('')),box('Ask about '+S,'<p>Use a topic shortcut or ask about the selected company.</p>'+['Why this status?','What are the risks?','What do earnings show?','Any awards?'].map((t,i)=>btn(t,'answer('+i+')','tiny')).join(' ')+'<textarea rows=3 id=q placeholder="Ask about the selected symbol">'+esc(lastQ)+'</textarea>'+btn('Ask rules','answer(-1)','go')+'<div id=answer class=plain>'+esc(lastAnswer)+'</div><hr><details><summary>Optional local AI</summary><p>Requires Ollama running locally with an installed offline model. Only the selected metrics and question go to localhost. Verify the answer.</p>'+field('model','Installed model name','','text')+btn('Ask local model','askModel()')+' '+btn('Three optional AI opinions','askModel(true)')+'</details>'))}
 function answer(i){
  let q=$('q').value.toLowerCase(),k=[4,3,1,2][i]
  if(i<0)k=/risk|downside|bear|invalid/.test(q)?3:/award|tender|news|contract/.test(q)?2:/earning|valuation|profit|cash|debt|roce/.test(q)?1:/trend|price|technical/.test(q)?0:/why|status|reject|review/.test(q)?4:-1
@@ -76,7 +94,7 @@ function alerts(){
  const g=A.guard
  let top=SNAP?'':'<a class="link" href="/portfolio" target="_blank" rel="noopener">Open my personal ledger →</a>'
  if(!g)return top
- let rows=g.positions.map(h=>[esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')])
+ let rows=g.positions.map(h=>[Object.hasOwn(A.council||{},h.symbol)?btn(h.symbol,"choose('"+h.symbol+"',1)",'link'):esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')])
  return box('Position reviews · '+esc(g.source),top+'<p>As of '+esc(g.asof)+'. Review prompts only. Missing prices are never treated as zero. No orders are placed.</p>'+tbl('Symbol|Review|Shares|Open P&L|Budget used|Reason',rows)+g.positions.filter(h=>h.plan).map(h=>'<details><summary>'+esc(h.symbol)+' · '+esc(h.plan.horizon)+' · '+esc(h.plan.review)+'</summary>'+esc(h.plan.thesis)+'<p>Reassess if '+esc(h.plan.invalid)+'</p></details>').join(''))
 }
 function riskEvidence(){
@@ -103,7 +121,7 @@ function backtests(){
  box('Last 30 simulated fills',tbl('Session|Symbol|Side|Shares|Open|Realized',b.trades.slice(-30).reverse().map(x=>[...x.slice(0,4),rs(x[4]),x[5]==null?'—':rs(x[5])])))
 }
 function risks(){return riskEvidence()+split(box('Research controls',line('Manual pause',H?'Active':'Inactive')+btn(H?'Resume research':'Pause new candidates','halt()','danger')+line('Drawdown guard',A.config.limit+'% · observed at session close. Gaps can exceed this threshold.')+line('Simulation cap',rs(A.config.capital*.01)+' per entry · four slots · no leverage')+line('Execution','No broker order routes. Pausing does not close real positions.')),box('Data checks',(A.quality.length?A.quality.map(x=>line('Review',esc(x))).join(''):'<p>Calendar and reference rows agree. Verify provider independence.</p>')+line('Simulation pause','Base '+A.base.paused+' · Stress '+A.stress.paused)+line('Run fingerprint',esc(A.id))+go(10,'Change inputs →')),'pair')+box('File fingerprints',Object.entries(A.files).map(([x,h])=>line(esc(x),'<span class=mono>'+esc(h)+'</span>')).join('')||'<p>Generated practice data</p>')}
-const schemas={risk_events:'available,symbol,kind,source',bars:'date,symbol,open,close,volume',reference:'date,symbol,open,close,volume',fundamentals:'date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',holdings:'symbol,quantity,average_cost',trades:'date,symbol,side,quantity,price,charges',benchmark:'date,close',contracts:'case_id,symbol,stage,available_at,crore,url',events:'date,symbol,kind,title,source',options:'date,expiry,symbol,spot,strike,side,lot,bid,ask,rate',sessions:'date',pkscreener:'date,Stock'}
+const schemas={context:'available,symbol,metric,value,source',risk_events:'available,symbol,kind,source',bars:'date,symbol,open,close,volume',reference:'date,symbol,open,close,volume',fundamentals:'date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',holdings:'symbol,quantity,average_cost',trades:'date,symbol,side,quantity,price,charges',benchmark:'date,close',contracts:'case_id,symbol,stage,available_at,crore,url',events:'date,symbol,kind,title,source',options:'date,expiry,symbol,spot,strike,side,lot,bid,ask,rate',sessions:'date',pkscreener:'date,Stock'}
 function settings(){
  let today=new Date(Date.now()+19800000).toISOString().slice(0,10)
  return box('Start an analysis',select('mode','Source',[['demo','Practice • invented companies'],['upload','Import CSV files'],['folder','Read the data folder'],['broker','OpenAlgo + Upstox'],...(saved?[['saved','Last saved import']]:[])],A.demo?'demo':'saved','sourceChanged()')+

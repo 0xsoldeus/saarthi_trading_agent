@@ -1,4 +1,6 @@
-# Saarthi 0.6
+# Saarthi 1.0
+
+**[12-member committee](COMMITTEE.md)** · Open Saarthi-Preview.html → Think tank for a synthetic example. Use Start.cmd for your own data. The committee uses deterministic rules. Scheduled reports track ten-session outcomes. Keep a fresh paper journal for this version.
 
 **Tracking your investments?** Open Portfolio.html or see [Portfolio reviews](PORTFOLIO.md).
 

@@ -40,12 +40,15 @@ def action(server,p):
         result=dict(doc=doc,review=None,verified=False)
         if current and not current[0]['demo']:
             a,x=current
+            if op=='record':
+                server.ledger_changed=True
             result['review']=guard.review(a,x,doc,x.get('risk_events',[]))
             result['verified']=not a['quality']
         return result
     if op=='paper':
         a,x=server.current
         check(p['id']==a['id'],'Run changed. Refresh.')
+        check(getattr(server,'ledger_changed',False) is not True,'Portfolio changed. Reload the desktop before advancing paper.')
         journal=desk.paper(a,x,load('journal.json'))
         persist('journal.json',journal)
         return journal
@@ -93,6 +96,7 @@ def action(server,p):
         guard.bind(a,x,load('portfolio.json'))
     if mode not in ('demo','saved'):persist('inputs.json',files)
     persist('settings.json',cfg)
+    server.ledger_changed=False
     server.current=(a,x)
     return dict(a=a,journal=load('journal.json'),halt=(ROOT/'HALT').exists(),saved=(STORE/'inputs.json').exists())
 class Handler(BaseHTTPRequestHandler):

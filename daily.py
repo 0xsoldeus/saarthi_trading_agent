@@ -27,6 +27,14 @@ def daily(now,broker=False,feeds=False,advance=False):
         import guard
         guard.bind(a,x,launch.load('portfolio.json'))
     out=launch.STORE/'briefings';out.mkdir(parents=True,exist_ok=True)
+    previous=sorted(f for f in out.glob('????-??-??-*.json') if f.name[:10]<a['asof'])
+    for report in reversed(previous):
+        prior=json.loads(report.read_text('utf8')).get('scorecard')
+        if prior:
+            break
+    else:
+        prior=None
+    desk.council.track(a,prior)
     stem=a['asof']+'-'+a['id']
     save(out/(stem+'.json'),json.dumps(a,allow_nan=False))
     html=(launch.ROOT/'desk.html').read_text('utf8')

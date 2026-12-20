@@ -1,4 +1,6 @@
-# Saarthi 0.6 • Indian equity and options research
+# Saarthi 1.0 • Indian equity and options research
+
+**[12-member committee](COMMITTEE.md)** · Open Saarthi-Preview.html → Think tank for a synthetic example. Use Start.cmd for your own data. The committee uses deterministic rules. Scheduled reports track ten-session outcomes. Keep a fresh paper journal for this version.
 
 **[My investments](PORTFOLIO.md)** · Download [Portfolio.html](Portfolio.html) for the independent transaction journal, or use My investments in the running desktop app. Includes loss-budget alerts, thesis review dates and historical warning diagnostics.
 

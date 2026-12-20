@@ -92,7 +92,7 @@ async function liteRun(same){
   return [s,why.length?'HOLD BACK':'REVIEW',r.turn/1e7,100*r.trend,b.length<200?null:100*(b.at(-1)[1]/avg(b.slice(-200).map(x=>x[1]))-1),'—',why.join(', ')||cfg.window+'-close breakout']
  }).sort((a,b)=>(a[1]!='REVIEW')-(b[1]!='REVIEW')||b[3]-a[3])
  const a={...(demo?SNAP.a:{options:[],events:[],facts:{},holdings:{},cases:[],marks:[],sales:[],variance:[],quality:['One price source. Calendar and adjustment basis unverified.'],files:{}}),days,config:cfg,watch,base,stress,blocked,demo,asof:days.at(-1),start:days[50],id:'offline-'+Date.now(),bench:[],folds:[],prices:Object.fromEntries(Object.entries(book).map(([s,b])=>[s,b.map(r=>r[1])]))}
- delete a.guard;delete a.input_sha256
+ delete a.council;delete a.guard;delete a.input_sha256
  if(demo)a.bench=SNAP.a.bench.map(x=>x*cfg.capital/SNAP.a.config.capital)
  localPanel=panel;$('err').textContent='';show({a,halt:false,saved:false,journal:null},8)
  }catch(e){$('err').textContent=e.message;window.scrollTo(0,0)}

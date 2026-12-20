@@ -4,12 +4,12 @@ from datetime import date,datetime,timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from functools import lru_cache
-import guard
+import guard, council
 import bot,inputs,evidence,engine,upstox_data
 from engine import check,num,symbol,replay,scan,mean
 from inputs import IST,save,rows
 
-FILES=('bars','reference','fundamentals','contracts','events','options','sessions','pkscreener','holdings','benchmark','trades','risk_events')
+FILES=('bars','reference','fundamentals','contracts','events','options','sessions','pkscreener','holdings','benchmark','trades','risk_events','context')
 FIELDS=dict(fundamentals='date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',
             holdings='symbol,quantity,average_cost',benchmark='date,close')
 def encode(data):
@@ -53,7 +53,7 @@ def value(data,end,book):
         check(all(map(math.isfinite,(sales,profit,cfo,capex,debt,equity,ebit,shares))) and min(sales,shares)>0 and min(capex,debt)>=0,'Invalid annual accounts')
         old=[x for x in g if 270<=(d-x).days<=460]
         growth=100*(sales/num(g[max(old)]['sales_cr'])-1) if old else None
-        result[s]=dict(date=str(d),sector=r['sector'],source=r['source'],pe=price*shares/profit if profit>0 else None,
+        result[s]=dict(date=str(d),sector=r['sector'],cfo=cfo,profit=profit,source=r['source'],pe=price*shares/profit if profit>0 else None,
             de=debt/equity if equity>0 else None,roce=100*ebit/(debt+equity) if debt+equity>0 else None,
             fcf=cfo-capex,yieldPct=100*(cfo-capex)/(price*shares),growth=growth,stale=(end-d).days>455)
     for s,r in result.items():
@@ -132,7 +132,12 @@ def analyze(p,path):
     events=[] if sample else rows(path/'risk_events.csv',a['files'])
     extra['risk_events']=events
     guard.attach(a,extra,None,events)
-    a['id']=hashlib.sha256(json.dumps([a['input_sha256'],a['config'],a['files']],sort_keys=True).encode()).hexdigest()[:16]
+    context_rows = [dict(available=str(end),symbol=s,metric=k,value=v,source='Synthetic example')
+                    for s,k,v in [('INDIA','repo_change_bp',0),('ARUNA','institution_change_pp',1.3)]] if sample else rows(path/'context.csv',a['files'])
+    extra['context']=council.context(context_rows,end,book)
+    extra['screen']={r[0]:(r[1],r[6]) for r in a['watch']}
+    council.attach(a,extra)
+    a['id']=hashlib.sha256(json.dumps([council.VERSION,a['input_sha256'],a['config'],a['files']],sort_keys=True).encode()).hexdigest()[:16]
     return a,extra
 
 def paper(a,x,state):
@@ -165,7 +170,7 @@ def paper(a,x,state):
     if not state['paused'] and not a['blocked']:
         for s,status,*_ in a['watch']:
             if len(held)+len(pending)>=4:break
-            if status=='REVIEW' and s not in held:
+            if status=='REVIEW' and s not in held and a['council'][s]['action']=='RESEARCH' and not a['council'][s]['veto']:
                 q=int(slot/(book[s][-1][1]*(1+fee)))
                 if q:pending.append(['ENTER',s,q])
     state['pending']=pending

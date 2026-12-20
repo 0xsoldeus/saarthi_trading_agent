@@ -150,4 +150,7 @@ def prepare(doc,cutoff):
 def bind(a,x,doc):
     import hashlib,json
     a['guard']=review(a,x,doc,x.get('risk_events',[]))
+    if 'context' in x:
+        import council
+        council.attach(a,x)
     a['id']=hashlib.sha256(json.dumps([a['id'],a['guard']],sort_keys=True).encode()).hexdigest()[:16]

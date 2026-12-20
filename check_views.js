@@ -16,3 +16,11 @@ for(let i=0;i<11;i++){
 vm.runInContext('answer(1)',context)
 assert(get('answer').textContent.includes('Bear case'))
 console.log('11 renderers, event-handler syntax, scenario output and rule response passed')
+
+vm.runInContext("A.council.ARUNA.views[0].source='<unsafe>';choose('ARUNA',1)",context)
+const panel=get('article').innerHTML
+assert(panel.includes('Chief risk officer') && panel.includes('Market historian'))
+assert(panel.includes('&lt;unsafe&gt;') && !panel.includes('<unsafe>'))
+vm.runInContext("choose('GROVE',1)",context)
+assert(get('article').innerHTML.includes('Unresolved contract'))
+console.log('Committee review, company selection and evidence escaping passed')

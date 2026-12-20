@@ -30,6 +30,9 @@ class Desk(TestCase):
         cfg=config()
         a,x=launch.make(cfg,cfg['files'])
         a['watch'][0][1]='REVIEW'
+        self.assertFalse(desk.paper(a,x,None)['pending'])
+        # Inject approval to exercise the forward fill path independently.
+        a['council']['TEST'].update(action='RESEARCH',veto=False)
         state=desk.paper(a,x,None)
         self.assertEqual(len(state['pending']),1)
         self.assertEqual(len(desk.paper(a,x,state)['history']),1)
