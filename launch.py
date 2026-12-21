@@ -28,6 +28,14 @@ def make(p,files):
         return a,x
 def action(server,p):
     op=p['op']
+    if op=='replay':
+        # A transient scenario cannot change the active analysis or a paper journal.
+        spec=p.get('scenario')
+        if spec is None:
+            return desk.decision_replay.scenario()
+        check(isinstance(spec,dict) and isinstance(spec.get('sessions'),list) and 1<=len(spec['sessions'])<=60,
+              'Desktop replays require 1–60 sessions. The CLI accepts up to 100.')
+        return desk.decision_replay.run(spec,p.get('filing_mode','live'))
     if op in ('ledger','record'):
         from datetime import date
         doc=load('portfolio.json',dict(version=1,entries=[]))
@@ -66,7 +74,10 @@ def action(server,p):
         p=load('settings.json',DEFAULT)
     else:check(op=='run','Unknown request')
     cfg={k:p[k] for k in DEFAULT}
+    cfg['filing_mode']=p.get('filing_mode','live')
+    check(cfg['filing_mode'] in ('live','publication'),'Invalid filing availability mode')
     mode=cfg['mode'];check(mode in ('demo','upload','saved','broker','folder'),'Unknown source')
+    run_at=datetime.now(IST)
     files={}
     if mode!='demo':
         cfg['end']=p['end']
@@ -78,9 +89,11 @@ def action(server,p):
             if p.get('feeds'):
                 manifest={}
                 from datetime import date
+                end=date.fromisoformat(cfg['end'])
+                cutoff=min(run_at,desk.filings.cutoff(end))
                 feedrows=inputs.rows(ROOT/'data/events.csv',manifest)
                 for entry in json.loads((ROOT/'data/feeds.json').read_text('utf8')):
-                    feedrows.extend(inputs.feed(entry,date.fromisoformat(cfg['end']),manifest))
+                    feedrows.extend(inputs.feed(entry,end,manifest,cutoff=cutoff))
                 if feedrows:files['events']=desk.encode(feedrows)
         else:files=p.get('files',{})
         if mode=='broker':
@@ -91,7 +104,7 @@ def action(server,p):
             files['bars']=desk.encode(inputs.history(list(mapping),end))
             files['reference']=desk.encode(upstox_data.history(mapping,end))
         cfg['mode']='saved'
-    a,x=make(cfg,files)
+    a,x=make(dict(cfg,run_at=run_at),files)
     if mode!='demo' and (STORE/'portfolio.json').exists():
         guard.bind(a,x,load('portfolio.json'))
     if mode not in ('demo','saved'):persist('inputs.json',files)
@@ -119,6 +132,8 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers['Content-Length'])
             check(0<length<=40000000,'Maximum 40 MB per import')
             p=json.loads(self.rfile.read(length))
+            if p.get('op')=='replay':
+                check(length<=1100000,'Use a replay JSON file up to 1 MB')
             with LOCK:
                 if p.get('op') in ('initial','run'):self.server.current=None
                 out=action(self.server,p)

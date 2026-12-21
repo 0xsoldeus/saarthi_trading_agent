@@ -10,7 +10,7 @@ NAMES = ('Value investor','Growth investor','Forensic accountant','Macroeconomis
          "Devil’s advocate",'Chief risk officer')
 SCHEMA = 'available,symbol,metric,value,source'
 LIMITS = {'repo_change_bp': (45, -2000, 2000), 'institution_change_pp': (120, -100, 100)}
-VERSION = '1.0'
+VERSION = '1.1'
 
 def context(rows, end, universe):
     latest, seen = {}, set()
@@ -54,7 +54,10 @@ def evaluate(a,s,ctx,h):
     if f and not f['stale']:
         src = f"{f['date']} · {f['source']}"
         pe, peer, growth = f['pe'], f['peer'], f['growth']
-        if pe and peer:
+        if f.get('financial') and pe and peer:
+            add('CAUTION' if pe>1.2*peer else 'MIXED',
+                f'P/E {pe:.1f} vs sector median {peer:.1f}. Compare capital quality before interpreting discounts.',src)
+        elif pe and peer:
             add('SUPPORT' if pe<=.8*peer and f['fcf']>0 else 'CAUTION' if pe>1.2*peer else 'MIXED',
                 f'P/E {pe:.1f} vs sector median {peer:.1f}. Free cash flow ₹{f["fcf"]:.1f} cr.',src)
         else:
@@ -63,11 +66,14 @@ def evaluate(a,s,ctx,h):
             add(reason='Prior annual sales missing.',source=src)
         else:
             add('SUPPORT' if growth>=10 else 'CAUTION' if growth<0 else 'MIXED',f'Annual sales growth {growth:+.1f}%.',src)
-        weak = f['profit']>0 and f['cfo']<=0
-        add('VETO' if weak or f['de'] is None else 'CAUTION' if f['de']>2 or f['fcf']<0 else 'MIXED',
-            f"Profit ₹{f['profit']:.1f} cr vs operating cash ₹{f['cfo']:.1f} cr. Debt/equity "+
-            (f"{f['de']:.2f}." if f['de'] is not None else 'unavailable due to nonpositive equity.')+
-            (' Reconcile earnings with cash receipts.' if weak else ''),src)
+        if f.get('financial'):
+            add(*f['sector_review'],source=src)
+        else:
+            weak = f['profit']>0 and f['cfo']<=0
+            add('VETO' if weak or f['de'] is None else 'CAUTION' if f['de']>2 or f['fcf']<0 else 'MIXED',
+                f"Profit ₹{f['profit']:.1f} cr vs operating cash ₹{f['cfo']:.1f} cr. Debt/equity "+
+                (f"{f['de']:.2f}." if f['de'] is not None else 'unavailable due to nonpositive equity.')+
+                (' Reconcile earnings with cash receipts.' if weak else ''),src)
     else:
         for _ in range(3):
             add()
@@ -113,8 +119,6 @@ def evaluate(a,s,ctx,h):
     stops = [v['name'] for v in views if v['stance']=='VETO']
     if a['blocked']:
         stops.append('Research paused')
-    if h and h['status']!='MONITOR':
-        stops.extend(h['reasons'])
     if flag['thin']:
         stops.append('Thin turnover')
     if views[8]['stance']=='CAUTION':
@@ -122,12 +126,15 @@ def evaluate(a,s,ctx,h):
     incomplete = any(views[i]['stance']=='ABSTAIN' for i in (0,1,2))
     if incomplete:
         stops.append('Incomplete core accounts or peer evidence')
+    fresh_action = 'AVOID' if stops else 'WAIT' if challenges else 'RESEARCH'
+    if h and h['status']!='MONITOR':
+        stops.extend(h['reasons'])
     add('VETO' if stops else 'CAUTION' if challenges else 'MIXED',
         ' / '.join(stops) or 'No hard veto. Retain the original screen and position limits.')
-    action = 'AVOID' if stops else 'WAIT' if challenges else 'RESEARCH'
+    action = fresh_action
     if h:
         action = 'EXIT REVIEW' if h['status']=='EXIT REVIEW' else 'REVIEW' if stops or challenges else 'MONITOR'
-    return dict(views=views,action=action,missing=missing,veto=bool(stops),held=bool(h),
+    return dict(views=views,action=action,fresh_action=fresh_action,missing=missing,veto=bool(stops),held=bool(h),
                 regime='above' if p[-1]>=slow else 'below',version=VERSION)
 
 def attach(a,x):
@@ -138,6 +145,8 @@ def attach(a,x):
         c = evaluate(a,s,x['context'],holdings.get(s))
         a['council'][s] = c
         row[1],row[6] = x['screen'][s]
+        if c['fresh_action']=='RESEARCH' and row[1]!='REVIEW':
+            c['fresh_action']='WAIT'
         if c['action']=='RESEARCH' and row[1]!='REVIEW':
             c['action']='WAIT'
         if c['action']!='RESEARCH' and row[1]=='REVIEW':

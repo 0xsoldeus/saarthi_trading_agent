@@ -53,7 +53,7 @@ def ledger(doc,cutoff):
     for s,q in lots.items():
         if q:
             n=sum(x[0] for x in q)
-            positions[s]=dict(q=n,cost=sum(x[0]*x[1] for x in q)/n,plan=plans[s])
+            positions[s]=dict(q=n,purchased=str(q[0][2]),cost=sum(x[0]*x[1] for x in q)/n,plan=plans[s])
     return positions,sales
 
 def signals(bars):
@@ -65,6 +65,13 @@ def signals(bars):
     flow=mean(c*v for c,v in zip(close[-20:],vol[-20:]))/1e7
     return dict(change=round(change,2),spike=round(spike,2),turnover=round(flow,2),
                 rapid=change>=30,heavy=spike>=3,thin=flow<5,reversal=reversal)
+
+def accounts_warning(f):
+    if not f:
+        return False
+    if f.get('financial'):
+        return f['stale'] or f['sector_review'][0] in ('VETO', 'CAUTION', 'ABSTAIN')
+    return f['stale'] or f['fcf']<0 or f['de'] is None or f['de']>2
 
 def review(a,x,doc=None,events=()):
     end=dt(a['asof']); by=defaultdict(list)
@@ -90,13 +97,22 @@ def review(a,x,doc=None,events=()):
         if 'PROMOTION' in kinds and (m['rapid'] or m['heavy'] or 'PROMOTER_SALE' in kinds):
             reasons.append('Promotion coincides with a trading or ownership warning')
         if kinds&{'ASM','GSM'}:reasons.append('Reported exchange surveillance measure')
+        failure=x.get('broken',{}).get(s)
+        if failure:
+            reasons.append('Thesis broken · '+failure['assumption'])
+            by[s].append([failure['date'],'THESIS_BROKEN',failure['source']])
         if kinds&HARD:reasons.append('Material event requires thesis review')
         if {'PLEDGE_RISE','PROMOTER_SALE'}<=kinds:reasons.append('Reported pledge increase and promoter selling')
-        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),urgent=bool(kinds&HARD))
+        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),urgent=bool(kinds&HARD or failure))
     for s,h in pos.items():
         plan=h.get('plan')
         if s not in x['book']:
-            positions.append(dict(symbol=s,status='NO PRICE',reasons=['Add the holding to the price universe'],**h))
+            reasons=['Add the holding to the price universe']
+            for d,kind,source in sorted(by[s]):
+                label='Urgent review' if kind in HARD else 'Review'
+                reasons.append(f'{label} · {d} · {kind} · {source}')
+            if plan and dt(plan['review'])<=end:reasons.append('Thesis review due')
+            positions.append(dict(symbol=s,status='NO PRICE',reasons=reasons,**h))
             continue
         b=x['book'][s];p=b[-1][1];cost=h['cost']*h['q'];pnl=p*h['q']-cost
         reasons=list(flags[s]['reasons']);urgent=flags[s]['urgent']
@@ -106,9 +122,10 @@ def review(a,x,doc=None,events=()):
             peak=max(r[1] for d,r in zip(x['days'],b) if d>=start)
             trail_line=peak*(1-float(plan['trail'])/100)
             budget_used=max(0,-pnl)/float(plan['budget'])*100
-            if budget_used>=100:urgent=True;reasons.append('Loss budget reached')
-            elif budget_used>=80:reasons.append('At least 80% of loss budget used')
-            if p<=trail_line:
+            tolerance=4*math.ulp(max(cost,p*h['q']))
+            if pnl<0 and -pnl+tolerance>=float(plan['budget']):urgent=True;reasons.append('Loss budget reached')
+            elif pnl<0 and -pnl+tolerance>=.8*float(plan['budget']):reasons.append('At least 80% of loss budget used')
+            if p<=trail_line+4*math.ulp(peak):
                 reasons.append('Closing drawdown threshold reached')
                 urgent |= plan['horizon']=='SWING'
             if plan['horizon']=='SWING' and p<mean(r[1] for r in b[-10:]):reasons.append('Close below 10-session mean')
@@ -116,7 +133,8 @@ def review(a,x,doc=None,events=()):
             if start<x['days'][0]:reasons.append('Peak history incomplete')
         else:reasons.append('Define a personal thesis and risk budget')
         f=a['facts'].get(s)
-        if f and (f['stale'] or f['fcf']<0 or f['de'] is None or f['de']>2):reasons.append('Review cash flow, leverage or filing age')
+        if accounts_warning(f):
+            reasons.append('Review financial sector evidence or filing age' if f.get('financial') else 'Review cash flow, leverage or filing age')
         if not f and plan and plan['horizon']=='LONG':reasons.append('Annual accounts missing')
         if any(c['status']!='DOCUMENTS MATCH' and s in c['symbol'].split(', ') for c in a['cases']):
             reasons.append('Unresolved contract evidence')
@@ -151,6 +169,9 @@ def bind(a,x,doc):
     import hashlib,json
     a['guard']=review(a,x,doc,x.get('risk_events',[]))
     if 'context' in x:
-        import council
+        import council, memo, riskbook
         council.attach(a,x)
+        x['purchases']={h['symbol']:h['purchased'] for h in a['guard']['positions']}
+        a['memos']=memo.build(a,x)
+        a['riskbook']=riskbook.build(a,x)
     a['id']=hashlib.sha256(json.dumps([a['id'],a['guard']],sort_keys=True).encode()).hexdigest()[:16]

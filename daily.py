@@ -10,7 +10,7 @@ def daily(now,broker=False,feeds=False,advance=False):
     check(now.hour>=17,'Wait for completed session, after 17:00 IST')
     path=launch.ROOT/'data'
     cfg=launch.load('settings.json',launch.DEFAULT)
-    cfg=dict(cfg,mode='saved',end=str(now.date()))
+    cfg=dict(cfg,mode='saved',end=str(now.date()),filing_mode='live',run_at=now)
     files={k:(path/(k+'.csv')).read_text('utf-8-sig') for k in desk.FILES if (path/(k+'.csv')).exists()}
     if broker:
         mapping=json.loads((path/'mapping.json').read_text('utf-8-sig'))
@@ -19,24 +19,35 @@ def daily(now,broker=False,feeds=False,advance=False):
         files['reference']=desk.encode(upstox_data.history(mapping,now.date()))
     if feeds:
         inbox=inputs.rows(path/'events.csv',{})
+        cutoff=min(now,desk.filings.cutoff(now.date()))
         for spec in json.loads((path/'feeds.json').read_text('utf8')):
-            inbox.extend(inputs.feed(spec,now.date(),{}))
+            inbox.extend(inputs.feed(spec,now.date(),{},cutoff=cutoff))
         if inbox:files['events']=desk.encode(inbox)
     a,x=launch.make(cfg,files)
     if (launch.STORE/'portfolio.json').exists():
         import guard
         guard.bind(a,x,launch.load('portfolio.json'))
     out=launch.STORE/'briefings';out.mkdir(parents=True,exist_ok=True)
-    previous=sorted(f for f in out.glob('????-??-??-*.json') if f.name[:10]<a['asof'])
-    for report in reversed(previous):
-        prior=json.loads(report.read_text('utf8')).get('scorecard')
-        if prior:
+    # The first checked decision on a date owns its forward observations.
+    reports=sorted(f for f in out.glob('????-??-??-*.json') if f.name[:10]<=a['asof'])
+    prior={}
+    for report in reversed(reports):
+        candidate=json.loads(report.read_text('utf8'))
+        if candidate.get('scorecard') and candidate.get('comparison'):
+            prior=candidate
             break
-    else:
-        prior=None
-    desk.council.track(a,prior)
+    if not a['quality']:
+        if prior.get('asof')==a['asof']:
+            a['scorecard']=prior['scorecard']
+        else:
+            desk.council.track(a,prior.get('scorecard'))
+        desk.comparison.track(a,prior.get('comparison'))
     stem=a['asof']+'-'+a['id']
-    save(out/(stem+'.json'),json.dumps(a,allow_nan=False))
+    target=out/(stem+'.json')
+    if target.exists():
+        a=json.loads(target.read_text('utf8'))
+    else:
+        save(target,json.dumps(a,allow_nan=False))
     html=(launch.ROOT/'desk.html').read_text('utf8')
     snapshot=json.dumps(dict(a=a,journal=None,halt=Path('HALT').exists(),saved=False),ensure_ascii=True).replace('<','\\u003c')
     html=html.replace('const SNAP=null;','const SNAP='+snapshot+';').replace('Interactive sample ·','Saved research report ·')

@@ -1,7 +1,8 @@
 """Pure EOD experiments. No trading interface."""
 from math import log, sqrt, exp, isfinite
-from statistics import NormalDist, mean
-from datetime import date
+from statistics import NormalDist, mean, median
+from datetime import date, datetime, timezone, timedelta
+from typing import NamedTuple
 from collections import defaultdict
 import re
 
@@ -115,48 +116,134 @@ def implied(s,k,t,r,p,side):
         else: hi=mid
     return mid,bs(s,k,t,r,mid,side)[1:]
 
-def chain(rows,asof,*,check_atm=True):
-    groups=defaultdict(dict)
+_IST = timezone(timedelta(hours=5, minutes=30))
+
+
+class _Quote(NamedTuple):
+    spot: float
+    lot: int
+    rate: float
+    bid: float
+    ask: float
+    quoted: datetime | None
+    observed: datetime | None
+    bid_size: int | None
+    ask_size: int | None
+
+
+def _quantity(value):
+    check(re.fullmatch(r'[0-9]+', str(value)) and int(value) > 0, 'Use positive whole lot and quote sizes')
+    return int(value)
+
+
+def _quote(x, day, cutoff):
+    spot, bid, ask = (num(x[k]) for k in ('spot', 'bid', 'ask'))
+    lot, rate = _quantity(x['lot']), float(x['rate'])
+    check(0 <= rate <= .3 and ask >= bid, 'Invalid contract')
+    fields = ('quoted_at', 'observed_at', 'bid_size', 'ask_size')
+    timing = [x.get(k) not in (None, '') for k in fields]
+    if not any(timing):
+        return _Quote(spot, lot, rate, bid, ask, None, None, None, None)
+    check(all(timing), 'Supply both quote timestamps and both sizes')
+    quoted, observed = (datetime.fromisoformat(x[k]) for k in fields[:2])
+    check(all(t.tzinfo and t.astimezone(_IST).date() == day for t in (quoted, observed)),
+          'Offset timestamps must match the option date in IST')
+    check(cutoff is None or (cutoff.tzinfo and observed <= cutoff), 'Option snapshot after cutoff')
+    check(0 <= (observed - quoted).total_seconds() <= 60, 'Stale or future option quote')
+    return _Quote(spot, lot, rate, bid, ask, quoted, observed,
+                  _quantity(x['bid_size']), _quantity(x['ask_size']))
+
+
+def _parity(quotes, strikes, t):
+    """Find a forward consistent with every paired bid and ask before fitting IV."""
+    first = next(iter(quotes.values()))
+    if first.observed is None:
+        return dict(timed=False, model='Date only · unverified timing and parity · zero dividends',
+                    observed_at=None, age_seconds=None, forward=None, forward_low=None, forward_high=None)
+    timestamps = [q.quoted for q in quotes.values()]
+    check((max(timestamps) - min(timestamps)).total_seconds() <= 2, 'Unsynchronized option quotes')
+    check(len(strikes) >= 2 and len(quotes) == len(strikes) * 2,
+          'Parity requires at least two strikes with calls and puts at every strike')
+    carry = exp(first.rate * t)
+    intervals = []
+    for k in strikes:
+        call, put = quotes[k, 'CE'], quotes[k, 'PE']
+        intervals.append((k + carry * (call.bid - put.ask), k + carry * (call.ask - put.bid)))
+    lo = max(low for low, _ in intervals)
+    hi = min(high for _, high in intervals)
+    check(isfinite(lo) and isfinite(hi) and lo > 0 and lo <= hi + 1e-10, 'Put–call parity failed')
+    if lo > hi:  # Floating-point noise for zero-spread model quotes.
+        lo = hi = (lo + hi) / 2
+    estimate = median((low + high) / 2 for low, high in intervals)
+    return dict(timed=True, model='Synchronized · parity forward',
+                observed_at=first.observed.isoformat(),
+                age_seconds=(first.observed - min(timestamps)).total_seconds(),
+                forward=min(max(estimate, lo), hi), forward_low=lo, forward_high=hi)
+
+
+def chain(rows, asof, *, check_atm=True, cutoff=None):
+    groups = defaultdict(dict)
     for x in rows:
-        d,e=map(date.fromisoformat,(x['date'],x['expiry']))
-        s=symbol(x['symbol'])
-        k,spot,bid,ask=map(num,(x['strike'],x['spot'],x['bid'],x['ask']))
-        lot=int(x['lot'])
-        r=float(x['rate'])
-        t=(e-d).days/365
-        check(d<=asof and t>0 and lot>0 and 0<=r<=.3 and ask>=bid,'Invalid contract')
-        side=x['side']
-        g=groups[s,d,e]
-        check(side in ('CE','PE') and (k,side) not in g,'Duplicate or invalid side')
-        check(not g or next(iter(g.values()))[:3]==(spot,lot,r),'Inconsistent snapshot')
-        iv,greeks=implied(spot,k,t,r,(bid+ask)/2,side)
-        g[k,side]=(spot,lot,r,bid,ask,iv,greeks)
-    series=defaultdict(list)
-    for (s,d,e),g in sorted(groups.items()):
-        spot,lot,r=next(iter(g.values()))[:3]
-        strikes=sorted(k for k,a in g if a=='CE' and (k,'PE') in g)
-        check(strikes,'Missing paired strikes')
-        k=min(strikes,key=lambda k:abs(k-spot))
-        check(not check_atm or abs(k/spot-1)<=.02,'No near ATM pair')
-        legs=[g[k,a] for a in ('CE','PE')]
-        iv=mean(x[5] for x in legs)
-        hist=series[s,(e-d).days]
-        prior=[x[0] for x in hist[-252:]]
-        rank=pct=None
-        if len(prior)==252 and max(prior)>min(prior):
-            rank=round(100*(iv-min(prior))/(max(prior)-min(prior)),2)
-            pct=round(100*sum(x<iv for x in prior)/len(prior),2)
-        wings=[]
-        for a,target in [('PE',-.25),('CE',.25)]:
-            leg=min((v for (_,side),v in g.items() if side==a),key=lambda v:abs(v[6][0]-target))
-            if abs(leg[6][0]-target)<=.05: wings.append(leg[5])
-        skew=round(100*(wings[0]-wings[1]),3) if len(wings)==2 else None
-        net=[round(sum(y)*lot,5) for y in zip(*(x[6] for x in legs))]
-        debit=sum(x[4] for x in legs)*lot
-        hist.append((iv,dict(symbol=s,date=str(d),expiry=str(e),strike=k,spot=spot,lot=lot,rate=r,call=g[k,"CE"][4],put=g[k,"PE"][4],iv_pct=round(iv*100,3),
-            rank=rank,percentile=pct,skew_pp=skew,delta=net[0],gamma=net[1],vega=net[2],
-            debit=round(debit,2),spread_pct=round(100*sum(x[4]-x[3] for x in legs)*lot/debit,2))))
-    return [a for h in series.values() for _,a in h]
+        d, e = map(date.fromisoformat, (x['date'], x['expiry']))
+        s, k, side = symbol(x['symbol']), num(x['strike']), x['side']
+        check(d <= asof and e > d, 'Invalid contract date')
+        g = groups[s, d, e]
+        check(side in ('CE', 'PE') and (k, side) not in g, 'Duplicate or invalid side')
+        q = _quote(x, d, cutoff)
+        if g:
+            first = next(iter(g.values()))
+            check((first.spot, first.lot, first.rate, first.observed) ==
+                  (q.spot, q.lot, q.rate, q.observed), 'Inconsistent snapshot')
+        g[k, side] = q
+
+    series = defaultdict(list)
+    for (s, d, e), g in sorted(groups.items()):
+        first = next(iter(g.values()))
+        spot, lot, r = first.spot, first.lot, first.rate
+        t = (e - d).days / 365
+        strikes = sorted(k for k, side in g if side == 'CE' and (k, 'PE') in g)
+        check(strikes, 'Missing paired strikes')
+        model = _parity(g, strikes, t)
+        atm = model['forward'] if model['timed'] else spot
+        k = min(strikes, key=lambda strike: abs(strike - atm))
+        check(not check_atm or abs(k - atm) <= .02 * atm, 'No near ATM pair')
+
+        # Black on the inferred forward via its discounted spot equivalent.
+        # Convert Greeks back to quoted spot units at constant proportional carry.
+        effective = atm * exp(-r * t) if model['timed'] else spot
+        ratio = effective / spot
+        fits = {}
+        for (strike, side), q in sorted(g.items()):
+            iv, (delta, gamma, vega) = implied(effective, strike, t, r, (q.bid + q.ask) / 2, side)
+            fits[strike, side] = (iv, delta * ratio, gamma * ratio ** 2, vega)
+        legs = [fits[k, side] for side in ('CE', 'PE')]
+        iv = mean(leg[0] for leg in legs)
+        hist = series[s, (e - d).days, model['timed']]
+        prior = [x[0] for x in hist[-252:]]
+        rank = pct = None
+        if len(prior) == 252 and max(prior) > min(prior):
+            rank = round(100 * (iv - min(prior)) / (max(prior) - min(prior)), 2)
+            pct = round(100 * sum(x < iv for x in prior) / len(prior), 2)
+        wings = []
+        for side, target in [('PE', -.25), ('CE', .25)]:
+            leg = min((v for (_, a), v in fits.items() if a == side), key=lambda v: abs(v[1] - target))
+            if abs(leg[1] - target) <= .05:
+                wings.append(leg[0])
+        skew = round(100 * (wings[0] - wings[1]), 3) if len(wings) == 2 else None
+        delta, gamma, vega = [round(sum(y) * lot, 5) for y in zip(*(leg[1:] for leg in legs))]
+        call, put = g[k, 'CE'], g[k, 'PE']
+        debit = (call.ask + put.ask) * lot
+        spread = (call.ask - call.bid + put.ask - put.bid) * lot
+        hist.append((iv, dict(
+            symbol=s, date=str(d), expiry=str(e), strike=k, spot=spot, lot=lot, rate=r,
+            call=call.ask, put=put.ask, iv_pct=round(iv * 100, 3), rank=rank, percentile=pct,
+            skew_pp=skew, delta=delta, gamma=gamma, vega=vega, debit=round(debit, 2),
+            premium_mid=(call.bid + call.ask + put.bid + put.ask) / 2,
+            spread_pct=round(100 * spread / debit, 2), pair_count=len(strikes),
+            bid_size=min(call.bid_size, put.bid_size) if model['timed'] else None,
+            ask_size=min(call.ask_size, put.ask_size) if model['timed'] else None, **model)))
+    return [a for h in series.values() for _, a in h]
+
 
 def straddles(rows,snapshots):
     """Paired quote changes, one observation ahead, no rolling strikes."""
@@ -177,7 +264,10 @@ def straddles(rows,snapshots):
         if not nd: continue
         a=quotes[s,d,e,k]; b=quotes[s,nd,e,k]
         pnl=None
-        if len(b)==2 and a['CE']['lot']==b['CE']['lot']:
-            pnl=round(sum(float(b[x]['bid'])-float(a[x]['ask']) for x in a)*int(a['CE']['lot']),2)
-        result.append(dict(symbol=s,start=d,end=nd,expiry=e,strike=k,pnl_before_fees=pnl))
+        lot = int(a['CE']['lot'])
+        timed = bool(a['CE'].get('observed_at'))
+        if len(b) == 2 and lot == int(b['CE']['lot']) and timed == bool(b['CE'].get('observed_at')):
+            if not timed or all(min(int(a[x]['ask_size']), int(b[x]['bid_size'])) >= lot for x in a):
+                pnl = round(sum(float(b[x]['bid']) - float(a[x]['ask']) for x in a) * lot, 2)
+        result.append(dict(symbol=s,start=d,end=nd,expiry=e,strike=k,pnl_before_fees=pnl,timed=timed))
     return result
