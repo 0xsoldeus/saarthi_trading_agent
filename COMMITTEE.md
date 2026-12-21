@@ -31,7 +31,7 @@ A veto blocks new paper signals at the decision close. Already queued fills use 
 
 For banks the desk omits industrial debt, operating cash flow and FCFF tests. Nonpositive equity triggers a veto. The forensic reviewer abstains if any of NIM, slippages, gross and net NPA, credit cost, capital adequacy and deposit funding is missing. Lower NIM, capital adequacy or deposit funding, or a rise in any of the four credit risk measures, prompts caution when an annual comparison is available. Check the reported comparison count. These directions are screening assumptions and do not test regulatory compliance. Other recognized financial firms lack a dedicated model and receive a forensic abstention. A peer discount alone gives no financial issuer a supporting vote.
 
-The [investment memo](MEMO.md) shows the fresh screen for held names without position-specific triggers. [Portfolio stress](RISKBOOK.md) shows the aggregate effect of shared exposures. An explicit unresolved thesis break in `disclosures.csv` blocks new entries and triggers an exit review for priced holdings. A drop in price alone cannot establish a broken thesis.
+The [investment memo](MEMO.md) shows the fresh screen for held names without position-specific triggers. [Portfolio stress](RISKBOOK.md) shows the aggregate effect of shared exposures. An [active thesis break](MEMO.md#when-a-thesis-changes) from either evidence file blocks new entries and triggers an exit review for priced holdings. A drop in price alone cannot establish a broken thesis.
 
 ## Optional context.csv
 

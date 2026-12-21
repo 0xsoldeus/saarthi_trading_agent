@@ -4,7 +4,7 @@ import filings
 import re
 from collections import defaultdict
 from datetime import date
-from urllib.parse import urlsplit
+import thesis
 
 from engine import check, symbol
 
@@ -12,9 +12,6 @@ HEADERS = {
     'valuation': 'available,symbol,case,growth,margin,wacc,terminal,reinvest,tax',
     'disclosures': 'available,symbol,kind,fact,source,assumption',
 }
-KINDS = {'PLEDGE', 'RELATED_PARTY', 'AUDITOR_CHANGE', 'THESIS_BROKEN', 'THESIS_RESTORED',
-         'CONTRACT_LOSS', 'CUSTOMER_LOSS', 'BACKLOG', 'REVENUE', 'COLLECTED', 'ALTERNATIVE'}
-STATES = {'THESIS_BROKEN', 'THESIS_RESTORED'}
 CASES = ('Bear', 'Base', 'Bull')
 DRIVERS = ('growth', 'margin', 'wacc', 'terminal', 'reinvest', 'tax')
 BANK_METRICS = {'nim_pct': 'NIM', 'slippages_pct': 'Slippages', 'gnpa_pct': 'Gross NPA',
@@ -40,36 +37,6 @@ def _available(row, end, universe):
         return False
     check(symbol(row['symbol']) in universe, 'Unknown memo symbol')
     return True
-
-
-def disclosures(rows, end, universe):
-    """The date is the first session when the linked document was usable."""
-    result = defaultdict(list)
-    changes = set()
-    for r in rows:
-        if not _available(r, end, universe):
-            continue
-        s, d, k = r['symbol'], r['available'], r['kind']
-        url = r['source'].strip()
-        u = urlsplit(url)
-        check(u.scheme == 'https' and u.hostname and u.username is None and
-              not any(c.isspace() for c in url), 'Link the original HTTPS disclosure')
-        check(k in KINDS and r['fact'].strip(), 'Unknown disclosure or empty fact')
-        if k in STATES:
-            check(r['assumption'].strip(), 'Name the affected thesis assumption')
-            check((s, d) not in changes, 'Conflicting thesis changes on the same day')
-            changes.add((s, d))
-        result[s].append(dict(date=d, kind=k, fact=r['fact'], source=url, assumption=r['assumption']))
-    for facts in result.values():
-        facts.sort(key=lambda f: (f['date'], f['kind'], f['source']))
-    return dict(result)
-
-
-def broken(facts):
-    for fact in reversed(facts):
-        if fact['kind'] in STATES and not fact.get('expired'):
-            return fact if fact['kind'] == 'THESIS_BROKEN' else None
-    return None
 
 
 def _assumptions(rows, end, universe):
@@ -254,7 +221,7 @@ def _baseline(s, purchase, history, originals, days, mode):
     return dict(asof=before, prior=describe(prior), current=describe(latest))
 
 
-def _holding_changes(h, purchased, facts, history, price):
+def _holding_changes(h, purchased, facts, history, price, state):
     if not h:
         return []
     plan = h.get('plan') or {}
@@ -262,8 +229,12 @@ def _holding_changes(h, purchased, facts, history, price):
     changes = [f'Price vs average cost {100 * (price / h["cost"] - 1):+.2f}%.']
     if plan:
         changes.append(f'Thesis · {plan["thesis"]} Failure test · {plan["invalid"]}')
-    if not broken(facts):
+    if state['status'] == 'UNRECORDED':
         changes.append('No explicit thesis break recorded. Check the assumptions independently.')
+    else:
+        label = {'BROKEN': 'Thesis broken', 'RESTORED': 'Thesis restored',
+                 'EXPIRED': 'Thesis warning expired without documented recovery'}[state['status']]
+        changes.append(f"{label} · {state['date']} · {state['origin']} · {state['source']}")
     alternative = next((f for f in reversed(facts) if f['kind'] == 'ALTERNATIVE'), None)
     if alternative:
         comparison = f'Opportunity cost · {alternative["date"]} · {alternative["fact"]}'
@@ -292,13 +263,7 @@ def _holding_changes(h, purchased, facts, history, price):
 
 
 def _evidence(a, x):
-    result = defaultdict(list, disclosures(x.get('disclosures', []), a['asof'], a['prices']))
-    for r in x.get('risk_events', []):
-        if r['available'] <= a['asof']:
-            age = (date.fromisoformat(a['asof']) - date.fromisoformat(r['available'])).days
-            result[r['symbol']].append(dict(date=r['available'], kind=r['kind'], expired=age > 30,
-                fact='Risk event outside review window' if age > 30 else 'Reported risk event',
-                source=r['source'], assumption=''))
+    result = thesis.history(x.get('disclosures', ()), x.get('risk_events', ()), a['asof'], a['prices'])
     for case in a.get('cases', []):
         for s in case['symbol'].split(', '):
             documents = [doc for doc in case['documents'] if doc['symbol'] == s]
@@ -310,7 +275,7 @@ def _evidence(a, x):
                 label = case['case'] if doc else f'{case["case"]} · {case["status"]}'
                 result[s].append(dict(date=d[:10], kind=kind,
                     fact=label + (f' · ₹{amount} cr' if amount else ''),
-                    source=doc['url'] if doc else '', assumption=''))
+                    source=doc['url'] if doc else '', origin='contracts.csv', assumption=''))
     for facts in result.values():
         facts.sort(key=lambda f: f['date'])
     return result
@@ -384,7 +349,8 @@ def build(a, x):
         quality = _quality(history[-5:])
         valuation = _valuation(history, price, a['facts'].get(s, {}).get('stale', True), custom.get(s))
         facts = evidence[s]
-        failure = broken(facts)
+        state = a['guard'].get('flags', {}).get(s, {}).get('thesis') or thesis.resolve(facts)
+        failure = state if state['status'] == 'BROKEN' else None
         council = a['council'][s]
         action = council.get('fresh_action', council['action'])
         scenarios = valuation['scenarios']
@@ -402,13 +368,13 @@ def build(a, x):
         reopen = ('No · ' + reason if reason else
                   'Eligible for fresh research below the base case. Check the bear case first.')
         purchase = x.get('purchases', {}).get(s)
-        changes = _holding_changes(held.get(s), purchase, facts, history, price)
+        changes = _holding_changes(held.get(s), purchase, facts, history, price, state)
         baseline = None
         if purchase and s in held:
             baseline = _baseline(s, purchase, history, originals[s], a.get('days', []), a.get('filing_mode'))
             if not baseline:
                 changes.append('No comparable accounts for a covered session before purchase.')
-        result[s] = dict(price=price, baseline=baseline, decision=decision, reopen=reopen, changes=changes,
+        result[s] = dict(price=price, thesis=state, baseline=baseline, decision=decision, reopen=reopen, changes=changes,
                          counterargument=_challenge(council, failure, valuation, price),
                          catalyst=_catalyst(facts, failure, history, a['asof'], unresolved.get(s)), facts=facts,
                          quality=quality, interpretation=_interpret(quality), **valuation)

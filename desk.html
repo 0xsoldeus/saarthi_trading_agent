@@ -6,6 +6,9 @@
 .memo{border-top:4px solid #087765;overflow-wrap:anywhere}.memo h2{font-size:25px}.memo p{margin-bottom:0;color:#435b64}.memo .pair{gap:24px}.memo .implied{margin:10px 0;gap:10px;font-size:12px}.memo .num{margin:0;font-size:23px}.memo .challenge{background:#f1f6f5;border-radius:10px;padding:15px}.challenge small{color:#226357}.scale{margin-top:15px}.scale>div{display:grid;grid-template-columns:44px 1fr minmax(82px,auto);align-items:center;gap:10px;margin:16px 0}.scale>div>div{background:#f1f4f6;border-radius:3px}.scale i{display:block;height:10px;border-radius:3px;background:#8bbdb2}.scale b{text-align:right}.scale>div:nth-child(2) i{background:#138472}.scale>div:last-child i{background:#cb8728}.scale>div:last-child{border-top:1px solid #dce3e3;padding-top:12px}
 td{white-space:normal;overflow-wrap:anywhere}td:first-child,.tape td:not(:last-child),.tape button{white-space:nowrap}.tape td{padding:7px 6px}.tape td:last-child{min-width:195px}.tape button{font-size:13px}#replayDetail{margin:15px 0}.tape .scroll{max-height:560px}.tape th{position:sticky;top:0}.tape td:first-child{position:sticky;left:0;background:white}.tape th:first-child{left:0;z-index:1}.memo .row>span{max-width:100%}.memo+.grid{margin-top:14px}
 @media(max-width:760px){.memo .implied{grid-template-columns:repeat(2,minmax(0,1fr))}.memo .challenge{gap:15px}.tape .scroll{max-height:390px}}
+#probabilities tr:last-child td{background:#edf6f3;color:#0a5e52;font-weight:700}
+#probabilities td:nth-child(n+2),#probabilities th:nth-child(n+2){text-align:right;white-space:nowrap}
+#probabilities td,#probabilities th{padding:9px 6px;min-width:0}
 @media print{aside,header,button{display:none}main{margin:0}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}}
 </style>
 <aside><h2><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#65dfbf" d="M1 29L13 3H23L11 29Z"/><path fill="#fac568" d="M15 29L23 12L31 29Z"/></svg>Saarthi</h2><nav></nav><div class=foot>Local research desk<br>Paper mode only &nbsp; · &nbsp; 1.1</div></aside>
@@ -65,6 +68,12 @@ function baselineTable(b){
    ['Source',sourceLink(p.source),sourceLink(q.source)]])+
   '<p>Reconstructed from the available history. Verify the reporting periods, revision IDs and adjustment basis.</p></details>'
 }
+function thesisStatus(state){
+ if(!state||state.status==='UNRECORDED')return ''
+ const label={BROKEN:'Broken',RESTORED:'Restored',EXPIRED:'Warning expired'}[state.status]
+ return '<div class=plain>Thesis · '+tag(label,state.status==='BROKEN'?'gold':'gray')+' &nbsp; '+
+   esc(state.date)+' · '+esc(state.origin)+' · '+sourceLink(state.source)+'</div>'
+}
 function investmentMemo(){
  const m=A.memos?.[S], c=A.council?.[S]
  if(!m||!c)return box('Memo unavailable','<p>Run the full desktop analysis to evaluate new company data.</p>')
@@ -99,8 +108,8 @@ function investmentMemo(){
     ...keys.map(k=>[esc(k),...quality.map(q=>n(q[k]))]),['Source',...quality.map(q=>sourceLink(q.source))]]):'<p>Annual accounts unavailable for this issuer.</p>')+
    '<p>'+esc(A.filing_note)+' Cutoff '+esc(A.cutoff)+'.</p>'+
    (revisions.length?'<details><summary>Selected filing revisions</summary>'+filingTable(revisions)+'</details>':''))
- const evidence=box('Dated evidence','<p>Facts are supplied by the researcher. The assumption column records a judgment to test. Award, executable backlog, revenue and collections are separate observations.</p>'+
-   tbl('Available|Kind|Reported fact|Document|Assumption to test',m.facts.map(r=>[esc(r.date),esc(r.kind),esc(r.fact),sourceLink(r.source),esc(r.assumption||'—')])))
+ const evidence=box('Dated evidence',thesisStatus(m.thesis)+'<p>Facts are supplied by the researcher. The assumption column records a judgment to test. Award, executable backlog, revenue and collections are separate observations.</p>'+
+   tbl('Available|Kind|Reported fact|Input|Document|Assumption to test',m.facts.map(r=>[esc(r.date),esc(r.kind),esc(r.fact),esc(r.origin),sourceLink(r.source),esc(r.assumption||'—')])))
  return summary+holding+model+accounts+evidence
 }
 function stressBook(){
@@ -226,17 +235,65 @@ function swing(){let v=series(),r=watch(),w=A.config.window;return grid(card('Cl
 function options(){
  let opts=A.options.filter(o=>o.date==A.asof)
  if(!opts.length)return box('Option chain unavailable','<p>Use the full release to load a matching dated options.csv with paired bid and ask quotes.</p>'+go(10))
- return box('Quote lab · indicative marks only','<p>Hypothetical payoffs use both legs’ asks when selected. Quote changes are not realized strategy returns. No official settlement or broker execution is inferred.</p>')+split(box('Expiry payoff simulator',select('contract','Long one lot · selected pair',opts.map((o,i)=>[i,o.symbol+' · '+o.expiry+' · '+o.strike]),0,'payoff()')+select('strategy','Structure',[['both','Long straddle'],['call','Long call'],['put','Long put']],'both','payoff()')+field('fees','Total assumed fees in ₹',0,'number','min=0 oninput="payoff()"')+'<div id=legs></div>'),box('Hypothetical expiry payoff','<div id=pay></div>'),'pair')+
+ return box('Quote lab · indicative marks only','<p>Hypothetical payoffs use both legs’ asks when selected. Quote changes are not realized strategy returns. No official settlement or broker execution is inferred.</p>')+split(box('Expiry payoff simulator',select('contract','Long one lot · selected pair',opts.map((o,i)=>[i,o.symbol+' · '+o.expiry+' · '+o.strike]),0,'payoff()')+select('strategy','Structure',[['both','Long straddle'],['call','Long call'],['put','Long put']],'both','payoff()')+field('fees','Total fees for one lot in ₹',0,'number','min=0 step=0.01 oninput="payoff()"')+'<div id=legs></div>'),box('Hypothetical expiry payoff','<div id=pay></div>'),'pair')+
  box('Implied minus realized variance','<p>Ex-post comparison using supplied spot observations through expiry. Squared volatility points. Irregular or missing data can distort this estimate. Never used to select a trade.</p>'+tbl('Symbol|From|Expiry|IV %|Realized %|Difference',A.variance.slice(-6).reverse().map(r=>[...r.slice(0,3),...r.slice(3).map(x=>n(x))])))+
  box('Observed straddle marks','<p>Fixed strike and expiry, entry asks to next available bids. Missing exits excluded. Before fees. Overlapping observations cannot be added as portfolio returns.</p>'+tbl('Symbol|From|To|Strike|Expiry|Timing|Change',A.marks.slice(-10).reverse().map(m=>[esc(m.symbol),m.start,m.end,m.strike,m.expiry,m.timed?'Timed':'Unverified',rs(m.pnl_before_fees)])))
 }
+// Integrate the standard normal density via its power series around zero.
+// In the far tails the remaining probability is below display precision.
+function normalCDF(z){
+ if(z<=-8.3)return 0
+ if(z>=8.3)return 1
+ let term=z,sum=z
+ for(let k=3;k<401;k+=2){
+   term*=z*z/k
+   if(sum+term===sum)break
+   sum+=term
+ }
+ return Math.min(1,Math.max(0,.5+sum*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)))
+}
+function expiryScenarios(o,strategy,fee){
+ const call=strategy!=='put',put=strategy!=='call',k=o.strike
+ const years=(Date.parse(o.expiry)-Date.parse(o.date))/(365*86400000)
+ const forward=o.forward??o.spot*Math.exp(o.rate*years),sd=o.iv_pct/100*Math.sqrt(years)
+ const z=price=>(Math.log(price/forward)+sd*sd/2)/sd
+ // Keep the IV and the distribution fixed. Only the selected debit changes.
+ const ask=(call?o.call:0)+(put?o.put:0)
+ const midpoint=strategy==='both'?o.premium_mid:o[strategy+'_mid']
+ function scenario(label,premium){
+   if(premium==null)return {label,debit:null,prob:null}
+   const lower=put&&k>premium?normalCDF(z(k-premium)):0
+   const upper=call?normalCDF(-z(k+premium)):0
+   return {label,debit:premium*o.lot,prob:100*(lower+upper)}
+ }
+ return [scenario('Midpoint',midpoint),scenario('Asking price',ask),
+         scenario('Ask + fees',ask+fee/o.lot)]
+}
 function payoff(){
- let o=A.options.filter(o=>o.date==A.asof)[+$('contract').value],k=o.strike,t=$('strategy').value,call=t!='put',put=t!='call',fee=+$('fees').value
- if(fee<0||!Number.isFinite(fee)){ $('pay').textContent='Use non-negative fees.';return}
- let debit=(call*o.call+put*o.put)*o.lot+fee,step=Math.max(k*.15,1.25*debit/o.lot),xs=Array.from({length:101},(_,i)=>Math.max(0,k-step)+i*(step+Math.min(k,step))/100)
- let value=x=>(call*Math.max(x-k,0)+put*Math.max(k-x,0))*o.lot-debit
- $('legs').innerHTML=line('Premium plus fees · maximum loss',rs(debit)+' for '+o.lot+' units')+line('Expiry break-even',[(put&&k>debit/o.lot)?rs(k-debit/o.lot):'',call?rs(k+debit/o.lot):''].filter(Boolean).join(' / ')||'None')+line('Ask per unit','Call '+rs(o.call)+' · Put '+rs(o.put))
- $('pay').innerHTML=plot(xs.map(value),[],xs.map(x=>n(x,0)),true)+'<p>Horizontal axis · underlying at expiry. Vertical axis · ₹ per lot.</p>'+line('ATM pair analytics · both legs','IV '+n(o.iv_pct)+'% · Rank '+n(o.rank)+' · Percentile '+n(o.percentile)+' · Skew '+n(o.skew_pp)+' pp')+line('Straddle Greeks · one lot','Δ '+n(o.delta,3)+' · Γ '+n(o.gamma,5)+' · Vega '+n(o.vega)+' per IV point')+line('Straddle model · before fees','Risk-neutral profit probability '+n(o.prob)+'% · one-lot gamma exposure '+rs(o.gammaMove)+' per 1% move. Neither a win-rate forecast nor market-wide dealer positioning.')+line(esc(o.model||'Date-only quotes'),o.timed?'Forward '+money(o.forward)+' · parity interval '+money(o.forward_low)+' to '+money(o.forward_high)+' across '+o.pair_count+' pairs. '+esc(o.observed_at)+' · max age '+n(o.age_seconds)+'s. Smaller leg bid / ask size '+o.bid_size+' / '+o.ask_size+' units.':'No synchronized quotes. Treat this zero-dividend IV as an unverified diagnostic.')
+ const o=A.options.filter(o=>o.date===A.asof)[+$('contract').value],k=o.strike
+ const strategy=$('strategy').value,call=strategy!=='put',put=strategy!=='call'
+ const fee=Number($('fees').value)
+ if($('fees').value===''||fee<0||!Number.isFinite(fee)){
+   $('legs').innerHTML=''
+   $('pay').textContent='Enter a nonnegative total fee for one lot.'
+   return
+ }
+ const scenarios=expiryScenarios(o,strategy,fee),debit=scenarios[2].debit
+ const step=Math.max(k*.15,1.25*debit/o.lot)
+ const xs=Array.from({length:101},(_,i)=>Math.max(0,k-step)+i*(step+Math.min(k,step))/100)
+ const value=x=>(call*Math.max(x-k,0)+put*Math.max(k-x,0))*o.lot-debit
+ const breaks=[put&&k>debit/o.lot?rs(k-debit/o.lot):'',call?rs(k+debit/o.lot):''].filter(Boolean)
+ $('legs').innerHTML='<h3>Model probability of profit at expiry</h3>'+
+   '<div id=probabilities>'+tbl('Price basis|One-lot cost|Probability',scenarios.map(r=>[r.label,money(r.debit),percent(r.prob)]))+'</div>'+
+   '<p>The chart and break-even prices use the ask plus fees. All rows use the same risk-neutral distribution and ATM midpoint IV. These estimates cannot predict fills or real-world win rates.</p>'+
+   line('Maximum loss at ask plus fees',rs(debit)+' for '+o.lot+' units')+
+   line('Expiry break-even',breaks.join(' / ')||'None')+
+   line('Ask per unit',[call?'Call '+rs(o.call):'',put?'Put '+rs(o.put):''].filter(Boolean).join(' · '))
+ $('pay').innerHTML=plot(xs.map(value),[],xs.map(x=>n(x,0)),true)+
+   '<p>Horizontal axis · underlying at expiry. Vertical axis · ₹ per lot after fees.</p>'+
+   line('ATM pair analytics · both legs','IV '+n(o.iv_pct)+'% · Rank '+n(o.rank)+' · Percentile '+n(o.percentile)+' · Skew '+n(o.skew_pp)+' pp')+
+   line('Straddle Greeks · one lot','Δ '+n(o.delta,3)+' · Γ '+n(o.gamma,5)+' · Vega '+n(o.vega)+' per IV point. Gamma exposure '+rs(o.gammaMove)+' per 1% move.')+
+   line(esc(o.model||'Date-only quotes'),o.timed?'Forward '+money(o.forward)+' · parity interval '+money(o.forward_low)+' to '+money(o.forward_high)+' across '+o.pair_count+' pairs. '+esc(o.observed_at)+' · max age '+n(o.age_seconds)+'s. Smaller leg bid / ask size '+o.bid_size+' / '+o.ask_size+' units.':'No synchronized quotes. Treat this zero-dividend IV as an unverified diagnostic.')
 }
 function contracts(){return box('Procurement evidence','<p>Notice → signed award → issuer filing. A matching value does not establish revenue or cash collection.</p>'+tbl('Case|Issuer|Status|₹ crore|Updated',A.cases.map(r=>[esc(r.case),esc(r.symbol),tag(r.status,r.status=='DOCUMENTS MATCH'?'':'gold'),esc(r.crore),esc(r.latest.slice(0,10))]))+A.cases.map(c=>c.documents.length?'<details><summary>'+esc(c.case)+' · Source records</summary>'+c.documents.map(d=>line(esc(d.stage)+' · '+esc(d.available_at),sourceLink(d.url))).join('')+'</details>':'').join(''))+box('Corporate and public notices',tbl('Date|Symbol|Stage|Headline|Source',A.events.map(x=>x.map(esc))))}
 function companies(){return box('Annual accounts · select a memo','<p>₹ crore except ratios. '+esc(A.filing_note||'')+' Through '+esc(A.cutoff||A.asof)+'. Financial firms use separate checks. A peer median requires at least two other profitable peers.</p>'+tbl('Symbol|Sector|Sales growth|P/E|Peer P/E|ROCE*|D/E|FCF|FCF yield',Object.entries(A.facts).map(([s,f])=>[btn(s,"choose('"+s+"',11)",'link'),esc(f.sector),sign(f.growth),n(f.pe),n(f.peer),pct(f.roce),n(f.de),n(f.fcf),pct(f.yieldPct)])))+box('Source · '+S,A.facts[S]?line(esc(A.facts[S].date)+' '+(A.facts[S].stale?'· STALE':''),sourceLink(A.facts[S].source))+'<p>* EBIT divided by year-end debt plus equity. Free cash flow uses cash from operations less capex. Sales growth compares annual observations 270–460 days apart.</p>':'<p>Supply filings.csv or legacy fundamentals.csv for this issuer.</p>')}
@@ -244,7 +301,7 @@ function alerts(){
  const g=A.guard
  let top=SNAP?'':'<a class="link" href="/portfolio" target="_blank" rel="noopener">Open my personal ledger →</a>'
  if(!g)return top
- let rows=g.positions.map(h=>[Object.hasOwn(A.council||{},h.symbol)?btn(h.symbol,"choose('"+h.symbol+"',1)",'link'):esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')])
+ let rows=g.positions.map(h=>[Object.hasOwn(A.council||{},h.symbol)?btn(h.symbol,"choose('"+h.symbol+"',1)",'link'):esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')+thesisStatus(g.flags[h.symbol]?.thesis)])
  return box('Position reviews · '+esc(g.source),top+'<p>As of '+esc(g.asof)+'. Review prompts only. Missing prices are never treated as zero. No orders are placed.</p>'+tbl('Symbol|Review|Shares|Open P&L|Budget used|Reason',rows)+g.positions.filter(h=>h.plan).map(h=>'<details><summary>'+esc(h.symbol)+' · '+esc(h.plan.horizon)+' · '+esc(h.plan.review)+'</summary>'+esc(h.plan.thesis)+'<p>Reassess if '+esc(h.plan.invalid)+'</p></details>').join(''))
 }
 function riskEvidence(){

@@ -4,6 +4,7 @@ from statistics import NormalDist
 from unittest import TestCase
 from unittest.mock import patch
 
+import desk
 import engine
 
 
@@ -35,6 +36,66 @@ def quotes(day=DAY, expiry=EXPIRY, timed=True, vol=.28):
 
 
 class QuoteLab(TestCase):
+    def test_wide_spread_probability_bases(self):
+        rows = quotes()
+        for r in rows:
+            mid = (r['bid'] + r['ask']) / 2
+            r.update(bid=mid - 5, ask=mid + 5)
+        snap, = engine.chain(rows, DAY)
+        desk.analytics([snap], fees=25)
+        self.assertAlmostEqual(snap['lot'] * snap['premium_mid'], 1561.06, places=2)
+        self.assertEqual(snap['debit'], 1811.06)
+        self.assertEqual(snap['prob_fees'], 25)
+        self.assertEqual(snap['prob'], snap['prob_mid'])
+        self.assertAlmostEqual(snap['prob_mid'], 42.6767017186)
+        self.assertAlmostEqual(snap['prob_ask'], 35.6252738841)
+        self.assertAlmostEqual(snap['prob_cost'], 34.9625421814)
+        self.assertAlmostEqual(snap['prob_mid'] - snap['prob_ask'], 7.05, places=2)
+        for side, expected in [('call', 30.6949473472), ('put', 32.9162957869)]:
+            p = desk.expiry_probabilities(snap, side, fees=25)
+            self.assertAlmostEqual(p['prob_cost'], expected)
+            self.assertGreater(p['prob_mid'], p['prob_ask'])
+            self.assertGreater(p['prob_ask'], p['prob_cost'])
+        desk.analytics([snap])
+        self.assertEqual(snap['prob_fees'], 0)
+        self.assertEqual(snap['prob_ask'], snap['prob_cost'])
+
+    def test_single_legs_with_asymmetric_spreads_and_legacy_carry(self):
+        rows = quotes(timed=False)
+        for r in rows:
+            if r['side'] == 'PE':
+                r['bid'] -= 2
+                r['ask'] += 2
+        snap, = engine.chain(rows, DAY)
+        t = 30 / 365
+        sigma = snap['iv_pct'] / 100
+        law = NormalDist(log(snap['spot']) + (snap['rate'] - sigma**2 / 2) * t, sigma * sqrt(t))
+        for side in ('call', 'put'):
+            r = next(q for q in rows if q['strike'] == snap['strike'] and
+                     q['side'] == ('CE' if side == 'call' else 'PE'))
+            p = desk.expiry_probabilities(snap, side, fees=75)
+            for field, premium in [('prob_mid', (r['bid'] + r['ask']) / 2),
+                                   ('prob_ask', r['ask']), ('prob_cost', r['ask'] + 3)]:
+                expected = (1 - law.cdf(log(snap['strike'] + premium)) if side == 'call'
+                            else law.cdf(log(snap['strike'] - premium)))
+                self.assertAlmostEqual(p[field], 100 * expected)
+
+    def test_zero_spread_impossible_put_and_invalid_fees(self):
+        rows = quotes()
+        for r in rows:
+            r['bid'] = r['ask'] = (r['bid'] + r['ask']) / 2
+        snap, = engine.chain(rows, DAY)
+        for side in ('call', 'put', 'both'):
+            p = desk.expiry_probabilities(snap, side)
+            self.assertEqual(p['prob_mid'], p['prob_ask'])
+            self.assertEqual(p['prob_ask'], p['prob_cost'])
+        self.assertEqual(desk.expiry_probabilities(snap, 'put', fees=25000)['prob_cost'], 0)
+        for fees in (-1, float('inf'), float('nan')):
+            with self.assertRaises(ValueError):
+                desk.expiry_probabilities(snap, fees=fees)
+        with self.assertRaises(ValueError):
+            desk.expiry_probabilities(dict(snap, lot=0), fees=5)
+
     def test_parity_forward_and_spot_greeks(self):
         rows = quotes()
         rows[0]['quoted_at'] = f'{DAY}T09:49:57+00:00'

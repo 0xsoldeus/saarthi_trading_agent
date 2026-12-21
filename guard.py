@@ -1,11 +1,11 @@
 """Long-equity position reviews and dated evidence. Never routes an order."""
 from collections import defaultdict, deque
-from datetime import date, timedelta
+from datetime import date
 from statistics import median,mean
 import math
+import thesis
 from engine import check, symbol, num
 
-TAGS={'PROMOTION','PROMOTER_SALE','PLEDGE_RISE','ASM','GSM','AUDITOR_EXIT','DEFAULT','THESIS_BROKEN','RESULT_MISS','CONTRACT_LOSS'}
 HARD={'AUDITOR_EXIT','DEFAULT','THESIS_BROKEN','CONTRACT_LOSS'}
 def dt(x):
     d=date.fromisoformat(x)
@@ -73,14 +73,20 @@ def accounts_warning(f):
         return f['stale'] or f['sector_review'][0] in ('VETO', 'CAUTION', 'ABSTAIN')
     return f['stale'] or f['fcf']<0 or f['de'] is None or f['de']>2
 
-def review(a,x,doc=None,events=()):
-    end=dt(a['asof']); by=defaultdict(list)
-    for r in events:
-        d=dt(r['available'])
-        if d>end:continue
-        s=symbol(r['symbol'])
-        check(r['kind'] in TAGS and r['source'].strip(),'Unknown event or missing source')
-        if (end-d).days<=30:by[s].append([str(d),r['kind'],r['source']])
+def review(a,x,doc=None,events=None):
+    end=dt(a['asof'])
+    if events is None:
+        events=x.get('risk_events', ())
+    histories=thesis.history(x.get('disclosures', ()), events, end, x['book'])
+    states={s:thesis.resolve(items) for s,items in histories.items()}
+    by=defaultdict(list)
+    for s,items in histories.items():
+        for r in items:
+            if r['origin']=='risk_events.csv' and r['kind'] not in thesis.STATES and not r['expired']:
+                by[s].append([r['date'],r['kind'],r['source']])
+        state=states[s]
+        if state['status']=='BROKEN':
+            by[s].append([state['date'],state['kind'],state['source']])
     if doc is not None:
         pos,sales=ledger(doc,end)
     else:
@@ -97,13 +103,14 @@ def review(a,x,doc=None,events=()):
         if 'PROMOTION' in kinds and (m['rapid'] or m['heavy'] or 'PROMOTER_SALE' in kinds):
             reasons.append('Promotion coincides with a trading or ownership warning')
         if kinds&{'ASM','GSM'}:reasons.append('Reported exchange surveillance measure')
-        failure=x.get('broken',{}).get(s)
-        if failure:
-            reasons.append('Thesis broken · '+failure['assumption'])
-            by[s].append([failure['date'],'THESIS_BROKEN',failure['source']])
-        if kinds&HARD:reasons.append('Material event requires thesis review')
+        state=states.get(s) or thesis.resolve(())
+        if state['status']=='BROKEN':
+            detail=state['assumption'] or state['fact']
+            reasons.append(f"Thesis broken · {detail} · {state['date']} · {state['source']}")
+        if (kinds & HARD) - {'THESIS_BROKEN'}:
+            reasons.append('Material event requires thesis review')
         if {'PLEDGE_RISE','PROMOTER_SALE'}<=kinds:reasons.append('Reported pledge increase and promoter selling')
-        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),urgent=bool(kinds&HARD or failure))
+        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),thesis=state,urgent=bool(kinds&HARD))
     for s,h in pos.items():
         plan=h.get('plan')
         if s not in x['book']:
@@ -146,7 +153,7 @@ def review(a,x,doc=None,events=()):
     return dict(asof=str(end),flags=flags,positions=positions,sales=sales,
                 source='Personal ledger' if doc is not None else 'Imported positions')
 
-def attach(a,x,doc=None,events=()):
+def attach(a,x,doc=None,events=None):
     a['guard']=review(a,x,doc,events)
     for row in a['watch']:
         flags=a['guard']['flags'][row[0]]['reasons']
@@ -167,7 +174,7 @@ def prepare(doc,cutoff):
 
 def bind(a,x,doc):
     import hashlib,json
-    a['guard']=review(a,x,doc,x.get('risk_events',[]))
+    a['guard']=review(a,x,doc)
     if 'context' in x:
         import council, memo, riskbook
         council.attach(a,x)

@@ -2,9 +2,11 @@
 from pathlib import Path
 import sys,subprocess,shutil,tempfile
 from playwright.sync_api import sync_playwright
-from datetime import date
+from datetime import date, timedelta
 from evidence import sessions
 import json, replay, time
+import desk
+from test_quotes import quotes
 def main():
  with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
     t=Path(temp)
@@ -33,7 +35,7 @@ def main():
         page.screenshot(path='/tmp/summary.png')
         tab(11)
         page.set_viewport_size({'width':390,'height':870})
-        for i in (11, 12, 7):
+        for i in (11, 12, 7, 4):
             tab(i)
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'),('overflow',i)
         page.set_viewport_size({'width':1440,'height':950})
@@ -72,10 +74,33 @@ def main():
         for name in ['bars','reference']:
             (t/(name+'.csv')).write_text('date,symbol,open,close,volume\n'+''.join(f'{d},TEST,100,101,1200000\n' for d in days))
         (t/'events.csv').write_text('date,symbol,kind,title,source\n2025-06-02,TEST,NOTICE,<img src=x onerror=alert(1)>,sample')
+        wide=quotes(day=days[-1],expiry=days[-1]+timedelta(days=30))
+        for r in wide:
+            mid=(r['bid']+r['ask'])/2
+            r.update(bid=mid-5,ask=mid+5)
+        (t/'options.csv').write_text(desk.encode(wide))
+        (t/'risk_events.csv').write_text('available,symbol,kind,source\n2025-05-12,TEST,THESIS_BROKEN,Earlier notice\n')
+        (t/'disclosures.csv').write_text('available,symbol,kind,fact,source,assumption\n2025-05-30,TEST,THESIS_RESTORED,Contract renewed,https://example.org/renewal,Customer retained\n')
         page.fill('#end',str(days[-1]));page.set_input_files('#files',list(t.glob('*.csv')))
         page.get_by_text('Start analysis').click();check_state('A.demo===false');wait()
         assert page.evaluate('A.demo===false && A.quality.length===0'),page.inner_text('#err')
         tab(5);assert not page.locator('article img').count()
+        tab(11)
+        assert 'Restored' in page.inner_text('article')
+        assert page.locator('article a[href="https://example.org/renewal"]').count()>=1
+        tab(4)
+        def probabilities():
+            return page.locator('#probabilities td:last-child').all_text_contents()
+        assert probabilities()==['42.68%','35.63%','35.63%']
+        page.fill('#fees','25')
+        assert probabilities()==['42.68%','35.63%','34.96%']
+        assert page.locator('#probabilities td:nth-child(2)').all_text_contents()==['₹1,561.06','₹1,811.06','₹1,836.06']
+        page.screenshot(path='/tmp/saarthi-quote-bases.png')
+        for leg,prob in [('call','30.69%'),('put','32.92%')]:
+            page.select_option('#strategy',leg)
+            assert probabilities()[-1]==prob
+        page.fill('#fees','-1')
+        assert not page.locator('#probabilities').count()
         tab(7);page.get_by_text('Record 2025').click();check_state('J!==null')
         page.reload();wait();assert page.evaluate('J.history.length')==1
         page.set_viewport_size({'width':390,'height':870})

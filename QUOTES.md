@@ -29,6 +29,22 @@ The lab intersects those ranges. If the positive common range is missing the sna
 
 The timed ATM strike must be within 2% of the inferred forward. The model fits each premium midpoint using the discounted forward as the equivalent spot. Delta and gamma express sensitivity to actual spot assuming a constant forward-to-spot ratio. Vega measures a one-percentage-point change in annualized volatility. The displayed one-lot debit uses both asks.
 
+## Expiry probabilities
+
+For the selected long call, long put or long straddle, compare three hypothetical one-lot debits. The model holds the same forward and average ATM midpoint IV fixed across all three calculations. It changes the break-even prices for the selected legs.
+
+| Basis | Premium per unit used for the break-even |
+| --- | --- |
+| Midpoint | Sum of each selected leg’s bid and ask midpoint |
+| Asking price | Sum of the selected asks |
+| Asking price plus fees | Sum of the selected asks plus total fees in rupees divided by lot size |
+
+For a per-unit premium `p`, the model counts expiry prices above `strike + p` for a call and below `strike − p` for a put. The straddle includes both tails using the combined premium. A nonpositive lower break-even gives zero probability for that tail. Premiums and fees are subtracted without financing or rounding before the calculation. The risk-neutral lognormal probabilities do not estimate real-world win rates or the likelihood of a fill.
+
+In the wide-spread test a 25-unit straddle costs ₹1,561.06 at midpoint and ₹1,811.06 at the asks. Modeled probability falls from 42.68% to 35.63%. Adding ₹25 in total fees lifts the one-lot cost to ₹1,836.06 and reduces the probability to 34.96%.
+
+The report JSON records the long straddle’s `prob_mid`, `prob_ask` and `prob_cost` in percent, with the fee assumption in `prob_fees` (₹ per lot, zero by default). The legacy `prob` field retains its midpoint meaning. For older ask-only inputs without midpoints, `prob_mid` is null and `prob` falls back to the asking-price probability. The calculator uses the selected legs and fees for its local scenario. In Python, call `desk.expiry_probabilities(snapshot, strategy='put', fees=25)` to evaluate a single leg.
+
 ## Limits of the marks
 
 The fixed-contract quote change uses both asks and the next observed bids at the identical strike, expiry and lot. For timed data each opening ask and subsequent bid must display at least one lot. These changes omit order timing, queues, fills, costs and exchange settlement. The JSON field `pnl_before_fees` preserves the existing file format. There is no mark for an unavailable pair and no substitution of a final quote for the [official settlement price](https://www.nseclearing.in/clearing-settlement/equity-derivatives/settlement-price).

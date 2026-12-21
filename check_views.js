@@ -39,3 +39,29 @@ assert(get('article').innerHTML.includes('Sell-off loss'))
 vm.runInContext("page(4)",context)
 assert(get('pay').innerHTML.includes('parity interval'))
 console.log('Memo, shared risk, decision ledger and quote diagnostics passed')
+
+// Compare every embedded snapshot to Python, then vary leg selection and fees.
+const evaluate=expr=>vm.runInContext(expr,context)
+assert(evaluate(`A.options.every(o=>expiryScenarios(o,'both',0).every((r,i)=>
+ Math.abs(r.prob-[o.prob_mid,o.prob_ask,o.prob_cost][i])<1e-9))`))
+const wide={date:'2025-03-03',expiry:'2025-04-02',strike:980,spot:1000,forward:980,iv_pct:28,
+ lot:25,call_mid:31.22123291567975,put_mid:31.22123291567975,premium_mid:62.4424658313595,
+ call:36.22123291567975,put:36.22123291567975}
+context.wide=wide
+const scenarios=(strategy,fee)=>evaluate(`expiryScenarios(wide,'${strategy}',${fee})`)
+const [mid,ask,cost]=scenarios('both',25)
+assert.equal(mid.debit.toFixed(2),'1561.06')
+assert.equal(mid.prob.toFixed(2),'42.68')
+assert.equal(ask.debit.toFixed(2),'1811.06')
+assert.equal(ask.prob.toFixed(2),'35.63')
+assert.equal(cost.debit.toFixed(2),'1836.06')
+assert.equal(cost.prob.toFixed(2),'34.96')
+assert.equal(scenarios('both',0)[2].prob,ask.prob)
+assert.equal(scenarios('call',25)[2].prob.toFixed(2),'30.69')
+assert.equal(scenarios('put',25)[2].prob.toFixed(2),'32.92')
+assert.equal(scenarios('put',25000)[2].prob,0)
+get('fees').value=-1
+evaluate('payoff()')
+assert(!get('legs').innerHTML)
+assert(get('pay').textContent.includes('nonnegative'))
+console.log('Midpoint, ask and all-in probabilities agree with Python for the sample and wide spreads')

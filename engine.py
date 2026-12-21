@@ -232,13 +232,14 @@ def chain(rows, asof, *, check_atm=True, cutoff=None):
         skew = round(100 * (wings[0] - wings[1]), 3) if len(wings) == 2 else None
         delta, gamma, vega = [round(sum(y) * lot, 5) for y in zip(*(leg[1:] for leg in legs))]
         call, put = g[k, 'CE'], g[k, 'PE']
+        call_mid, put_mid = (call.bid + call.ask) / 2, (put.bid + put.ask) / 2
         debit = (call.ask + put.ask) * lot
         spread = (call.ask - call.bid + put.ask - put.bid) * lot
         hist.append((iv, dict(
             symbol=s, date=str(d), expiry=str(e), strike=k, spot=spot, lot=lot, rate=r,
             call=call.ask, put=put.ask, iv_pct=round(iv * 100, 3), rank=rank, percentile=pct,
             skew_pp=skew, delta=delta, gamma=gamma, vega=vega, debit=round(debit, 2),
-            premium_mid=(call.bid + call.ask + put.bid + put.ask) / 2,
+            call_mid=call_mid, put_mid=put_mid, premium_mid=call_mid + put_mid,
             spread_pct=round(100 * spread / debit, 2), pair_count=len(strikes),
             bid_size=min(call.bid_size, put.bid_size) if model['timed'] else None,
             ask_size=min(call.ask_size, put.ask_size) if model['timed'] else None, **model)))

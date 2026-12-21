@@ -110,7 +110,7 @@ The replay asks how a fixed price rule would have behaved. The current screen co
 | Desktop and browser | [launch.py](launch.py) serves the local HTTP API. [desk.html](desk.html) renders thirteen views. [desk.py](desk.py) coordinates research, settings, valuation, lots and paper state. |
 | Public data and imports | [inputs.py](inputs.py) reads files, hashes inputs and handles RSS and local OpenAlgo history. [upstox_data.py](upstox_data.py) reads broker history and captures option quotes. |
 | Market research | [bot.py](bot.py) assembles the underlying report. [engine.py](engine.py) implements market validation, screening, replay, Black–Scholes calculations and straddle marks. |
-| Evidence and holdings | [evidence.py](evidence.py) checks calendars, reference data and contracts. [guard.py](guard.py) reconstructs positions and applies dated warnings. |
+| Evidence and holdings | [evidence.py](evidence.py) checks calendars, reference data and contracts. [guard.py](guard.py) reconstructs positions and applies dated warnings. [thesis.py](thesis.py) resolves dated thesis changes for the guard and memo. |
 | Research and accounting | [filings.py](filings.py) selects revisions. [memo.py](memo.py) values issuers. [riskbook.py](riskbook.py) stresses shared exposures. [replay.py](replay.py) simulates one issuer. [comparison.py](comparison.py) tracks paired decisions. |
 | Committee | [council.py](council.py) evaluates each symbol, applies vetoes and scores matured observations. [COMMITTEE.md](COMMITTEE.md) gives the decision rules. |
 | Offline distribution | [build_preview.py](build_preview.py) embeds the sample report. [build_lite.py](build_lite.py) adds [lite.js](lite.js) for offline replays. [Portfolio.html](Portfolio.html) also serves as the desktop ledger. |
@@ -253,6 +253,7 @@ The guard checks a rise of at least 30% over 20 sessions accompanied by volume a
 The disclosure window includes the report date and the previous 30 calendar days. Use `risk_events.csv` with a publication date and source.
 
 - `AUDITOR_EXIT`, `DEFAULT`, `THESIS_BROKEN` and `CONTRACT_LOSS` trigger urgent review for affected holdings.
+- A [documented restoration](MEMO.md#when-a-thesis-changes) in `disclosures.csv` clears earlier thesis breaks from either file. Breaks in that file persist until restoration. Other alerts keep their own rules.
 - `ASM` and `GSM` flag reported exchange surveillance. `PROMOTION` combined with unusual activity or promoter selling, and `PLEDGE_RISE` combined with `PROMOTER_SALE`, prompt additional investigation.
 - `RESULT_MISS` supplies dated context. Review unresolved problems manually after the window expires.
 
@@ -285,7 +286,7 @@ Use paired European index calls and puts, positive bid and ask quotes, the actua
 | Greeks | Add call and put delta, gamma and vega for a long at-the-money (ATM) straddle and multiply by lot size. Vega uses one volatility percentage point. |
 | IV rank and percentile | Use 252 previous observations for the same symbol and days to expiry. Rank scales against the prior minimum and maximum and can leave the 0–100 range. Percentile counts strictly lower observations. Insufficient or flat history gives a blank. |
 | Skew | Nearest 25-delta put IV minus call IV in percentage points. Each wing must be within five delta points. No interpolation. |
-| Expiry probability | Model the probability of finishing outside strike ± combined midpoint premiums under a risk-neutral lognormal distribution, before fees. This is not an empirical win rate. |
+| [Expiry probabilities](QUOTES.md#expiry-probabilities) | Compare one-lot cost and risk-neutral probability of a positive expiry payoff for the selected legs at midpoint, ask and ask plus total fees. The chart and break-evens use ask plus fees. These estimates cannot predict real-world win rates. |
 | Gamma proxy | Long-pair gamma × spot² × 0.01. This describes one lot. It cannot measure dealer positioning. |
 | Straddle marks | Compare both opening asks with both bids on the next observed date at the same strike, expiry and lot. Timed marks also require displayed size for both legs. An unavailable comparable pair has no P&L. Overlapping observations are not a portfolio return series. |
 | Variance comparison | Subtract annualized realized variance from opening IV squared in percentage-point units. Require an expiry-date spot from a still-live chain, at least six observations and no interval over four days. |
@@ -394,7 +395,15 @@ node check_lite.js
 node check_portfolio.js
 ```
 
-On Linux, `bash cloud/ops/check` combines these checks with shell syntax checks and an isolated demo worker run, duplicate run and chain verification. The JavaScript tests use a document stub. [browser_check.py](browser_check.py) is a separate optional Playwright/Chromium check. [Build-Windows.cmd](Build-Windows.cmd) requires PyInstaller for an optional Windows distribution.
+On Linux, `bash cloud/ops/check` combines these checks with shell syntax checks and an isolated demo worker run, duplicate run and chain verification. The JavaScript tests use a document stub. [Build-Windows.cmd](Build-Windows.cmd) requires PyInstaller for an optional Windows distribution.
+
+The optional [browser check](browser_check.py) exercises the desktop and offline preview in Chromium. Run the following in a Python virtual environment. Skip the browser download if `chromium` is already on your PATH.
+
+```bash
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 browser_check.py
+```
 
 To regenerate both offline views after changing the template, and reproduce the supplied contract example, use the following commands. These overwrite generated outputs.
 

@@ -19,3 +19,4 @@ cloud/*
 !replay.py
 !memo.py
 !riskbook.py
+!thesis.py

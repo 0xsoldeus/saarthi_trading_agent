@@ -59,8 +59,21 @@ available,symbol,kind,fact,source,assumption
 2025-05-12,ARUNA,PLEDGE,Promoter pledge rose from 3% to 8%,https://example.org/pledge,Promoter funding stays stable
 2025-05-13,ARUNA,ALTERNATIVE,One-year deposit offered at 6%,https://example.org/rates,Comparable holding period
 2025-05-14,ARUNA,THESIS_BROKEN,Customer terminated contract A,https://example.org/termination,Customer renews contract A
+2025-05-30,ARUNA,THESIS_RESTORED,Customer signed renewal of contract A,https://example.org/renewal,Customer renews contract A
 ```
 
-Other supported categories include `RELATED_PARTY`, `AUDITOR_CHANGE`, `CONTRACT_LOSS`, `CUSTOMER_LOSS`, the three contractor categories above, and `THESIS_RESTORED`. The last explicit thesis status controls. Supply one status per company per day at most and name the affected assumption. An unresolved break in disclosures feeds the committee and holding checks. Use restoration only with evidence. The memo also shows dated risk events, including older records outside the guard's 30-day window. The desk does not verify documents or infer the truth of a thesis from a loss.
+Other supported categories include `RELATED_PARTY`, `AUDITOR_CHANGE`, `CONTRACT_LOSS`, `CUSTOMER_LOSS` and the three contractor categories above.
+
+### When a thesis changes
+
+The memo, guard and committee use [one chronology](thesis.py) per company. They consider both input files through the report date. The memo keeps the date, filename and source of each record, including superseded warnings.
+
+- A `THESIS_BROKEN` in `risk_events.csv` is active from its availability date through the next 30 calendar days unless restored sooner. Expiry alone does not establish recovery. A break in `disclosures.csv` stays active until a documented restoration.
+- Only a later `THESIS_RESTORED` in `disclosures.csv` clears earlier thesis breaks. Include a fact, HTTPS source and affected assumption. A subsequent break reopens the warning. Independent triggers such as a default or a breached loss budget still apply.
+- Supply at most one thesis disclosure per company per day. A matching risk event on that date counts as corroboration, with the linked disclosure as the primary source. Opposing statuses on the same date fail validation because the files do not establish intraday order.
+
+Restoration applies to the whole company thesis. Check every open assumption before recording it. The desk does not verify documents or infer the truth of a thesis from a loss.
+
+### Changes since purchase
 
 Holdings show price versus average cost, the recorded thesis if supplied, competing uses of capital and subsequent evidence. The baseline is the earliest purchase among remaining FIFO lots, falling back to a plan date if available. An imported average cost alone cannot date a purchase. Same-day ordering is unknown. Open **Accounts before purchase vs now** to compare the latest statement selected at the previous covered session’s 17:45 IST cutoff with today’s selection. This reconstruction requires a dated open lot, a covered prior session and comparable sector data. The original filing revisions must still be present. The evidence list uses the revisions selected at the current cutoff. Retain original reports to compare precisely what was known at purchase. A missing alternative or missing disclosure is a gap in the record.

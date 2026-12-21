@@ -191,8 +191,6 @@ def analyze(p,path):
                         'revision_id','source_hash','available_at','availability_mode','source')} for r in facts if 'revision_id' in r])
     extra.update(demo_evidence(days) if sample else {k:rows(path/(k+'.csv'),a['files']) for k in ADDITIONAL})
     extra.update(annual=facts,filing_history=versions,purchases={'ARUNA':str(days[-45]),'HELIO':str(days[-10])} if sample else {})
-    extra['broken']={s:b for s,items in memo.disclosures(extra['disclosures'],end,book).items()
-                     if (b:=memo.broken(items))}
     a.update(simulate(days,book,index,capital,limit,window,bps))
     a['facts']=value(facts,end,book);a['holdings']=portfolio(holdings,book)
     a['sales']=[]
@@ -219,9 +217,8 @@ def analyze(p,path):
     a['options'].sort(key=lambda r:(r['date'],r['expiry']))
     a['variance']=analytics(a['options'])[-200:]
     a['marks']=[m for m in a['marks'] if m['pnl_before_fees'] is not None][-200:]
-    events=[] if sample else rows(path/'risk_events.csv',a['files'])
-    extra['risk_events']=events
-    guard.attach(a,extra,None,events)
+    extra['risk_events']=[] if sample else rows(path/'risk_events.csv',a['files'])
+    guard.attach(a,extra)
     context_rows = [dict(available=str(end),symbol=s,metric=k,value=v,source='Synthetic example')
                     for s,k,v in [('INDIA','repo_change_bp',0),('ARUNA','institution_change_pp',1.3)]] if sample else rows(path/'context.csv',a['files'])
     extra['context']=council.context(context_rows,end,book)
@@ -321,22 +318,43 @@ def fifo(trades,end,book,purchases=None):
         positions[s]=dict(q=qty,cost=sum(x[1]*x[2] for x in q)/qty,price=book[s][-1][1])
     return sales,positions
 
-def analytics(opts):
-    """Expiry probabilities under a risk-neutral lognormal model, and ex-post variance observations."""
-    from statistics import NormalDist
+def expiry_probabilities(o, strategy='both', fees=0):
+    """Chance of a positive expiry payoff net of premium, with fees in INR per lot."""
+    check(strategy in ('call', 'put', 'both'), 'Choose a call, put or both')
+    check(math.isfinite(fees) and fees >= 0, 'Use nonnegative fees')
+    t = (date.fromisoformat(o['expiry']) - date.fromisoformat(o['date'])).days / 365
+    check(t > 0 and o['iv_pct'] > 0, 'Need a live expiry and positive IV')
+    sd = o['iv_pct'] / 100 * math.sqrt(t)
+    fwd = o.get('forward') or o['spot'] * math.exp(o['rate'] * t)
+    k = o['strike']
+    legs = ('call', 'put') if strategy == 'both' else (strategy,)
+    ask = sum(o[leg] for leg in legs)
+    mid = o.get('premium_mid' if strategy == 'both' else strategy + '_mid')
+    if fees:
+        check(o.get('lot', 0) > 0, 'Need lot size to convert fees to a unit cost')
+    cost = ask + fees / o['lot'] if fees else ask
+
+    def z(target):
+        return (math.log(target / fwd) + sd * sd / 2) / sd
+
+    def probability(premium):
+        # Same distribution for every price basis. Only the break-evens move.
+        lower = engine.N.cdf(z(k - premium)) if 'put' in legs and k > premium else 0
+        upper = engine.N.cdf(-z(k + premium)) if 'call' in legs else 0
+        return 100 * (lower + upper)
+
+    return dict(prob_mid=probability(mid) if mid is not None else None,
+                prob_ask=probability(ask), prob_cost=probability(cost), prob_fees=fees)
+
+def analytics(opts, fees=0):
+    """Straddle expiry probabilities and ex-post variance observations."""
     seen={}
     for o in opts:
         key=(o['symbol'],o['date'])
         check(seen.setdefault(key,o['spot'])==o['spot'],'Underlying mismatch across expiries')
-        t=(date.fromisoformat(o['expiry'])-date.fromisoformat(o['date'])).days/365
-        v=o['iv_pct']/100
-        check(v>0,'IV too small')
-        fwd=o.get('forward') or o['spot']*math.exp(o['rate']*t)
-        def cdf(target):
-            if target<=0:return 0
-            return NormalDist().cdf((math.log(target/fwd)+v*v*t/2)/(v*math.sqrt(t)))
-        premium=o.get('premium_mid',o['call']+o['put'])
-        o['prob']=100*(cdf(o['strike']-premium)+1-cdf(o['strike']+premium))
+        o.update(expiry_probabilities(o, fees=fees))
+        # Compatibility for older JSON readers, including ask-only inputs.
+        o['prob']=o['prob_mid'] if o['prob_mid'] is not None else o['prob_ask']
         o['gammaMove']=o['gamma']*o['spot']**2*.01
     history=[]
     by={}

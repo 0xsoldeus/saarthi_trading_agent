@@ -50,7 +50,7 @@ def action(server,p):
             a,x=current
             if op=='record':
                 server.ledger_changed=True
-            result['review']=guard.review(a,x,doc,x.get('risk_events',[]))
+            result['review']=guard.review(a,x,doc)
             result['verified']=not a['quality']
         return result
     if op=='paper':
