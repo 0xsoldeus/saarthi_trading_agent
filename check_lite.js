@@ -5,16 +5,17 @@ const context={window:{scrollTo(){}},document:{getElementById:get,querySelector:
 vm.createContext(context)
 const run=s=>vm.runInContext(s,context)
 run(code)
-for(let i=0;i<11;i++){run('page('+i+')');assert(!/undefined|NaN/.test(get('article').innerHTML))}
-assert(get('article').innerHTML.includes('Analyse file'))
+for(let i=0;i<13;i++){run('page('+i+')');assert(!/undefined|NaN/.test(get('article').innerHTML))}
+run('page(10)');assert(get('article').innerHTML.includes('Analyse file'))
 assert(run('liteReplay(PRACTICE,A.config).nav===A.base.nav'))
 assert.throws(()=>run('parseBars("date,symbol,open,close,volume\\n2025-01-01,<img>,32,30,1","2025-03-01")'))
 run('liteRun(true)')
 assert(!get('err').textContent,get('err').textContent)
 assert(run('A.base.nav===SNAP.a.base.nav'))
+assert(run('!A.memos && !A.riskbook && !A.guard && !A.council'))
 assert(run('A.base.trades.length===SNAP.a.base.trades.length'))
 assert(run('A.stress.nav===SNAP.a.stress.nav'))
-console.log('Lite, simulation parity, import rejection and 11 views passed')
+console.log('Lite, simulation parity, import rejection and 13 views passed')
 if(process.argv[2]){
  const refs=JSON.parse(fs.readFileSync('validation.json','utf8'))
  const rows=['date,symbol,open,close,volume']

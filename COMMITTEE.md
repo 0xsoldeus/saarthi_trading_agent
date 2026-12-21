@@ -1,8 +1,8 @@
-# Investment committee · 1.0
+# Investment committee · 1.1
 
 Open **Saarthi-Preview.html → Think tank**. Select ARUNA to see a holding without a personal plan, GROVE to inspect unresolved contract evidence or CIRRUS to see a liquidity veto. All sample names and figures are invented.
 
-For personal research, run **Start.cmd → New analysis → Import CSV files**. Select the files together. Start with bars, reference and fundamentals. Include several profitable companies in each sector and at least two annual statements per company. Supply the date each filing became public. Save dated disclosures in risk_events.csv and use contracts.csv for tenders. After changing My investments, reload the desktop and reopen Think tank. Keep all reports private. They can include your exit conditions and holdings.
+For personal research, run **Start.cmd → New analysis → Import CSV files**. Select the files together. Start with bars, reference and [timestamped annual filings](FILINGS.md) or legacy fundamentals. Include several profitable companies in each sector and at least two annual statements per company. Supply the date each filing became public. Save dated disclosures in risk_events.csv and use contracts.csv for tenders. After changing My investments, reload the desktop and reopen Think tank. Keep all reports private. They can include your exit conditions and holdings.
 
 ## How to read a decision
 
@@ -11,8 +11,8 @@ The first ten rules examine the same as-of snapshot separately. The last two rea
 | Review | Evidence and decision |
 | --- | --- |
 | Value | Compare P/E to the median of at least two profitable, current peers. A 20% discount with positive free cash flow supports further research. A premium over 20% raises caution. This is relative pricing. |
-| Growth | Sales growth of at least 10% supports research. A decline raises caution. The prior publication must be 270–460 days earlier. |
-| Forensic | Positive profit with nonpositive operating cash flow or nonpositive equity blocks entry. Debt/equity above two or negative free cash flow raises caution. Check industry accounting before interpreting these rules, particularly for banks. |
+| Growth | Sales growth of at least 10% supports research. A decline raises caution. The prior annual observation must be 270–460 days earlier. |
+| Forensic | Positive profit with nonpositive operating cash flow or nonpositive equity blocks entry. Debt/equity above two or negative free cash flow raises caution. These checks apply to operating businesses. Financial businesses use the separate checks below. |
 | Macro | The most recent supplied repo change gives a simple easing or tightening signal. Sector sensitivities can differ. |
 | Technical | Requires close above the 10-session mean above the 50-session mean for support. Below the short mean raises caution. |
 | Institutional | Change in reported institutional ownership. Positive supports, negative cautions. This can reflect share issuance. |
@@ -27,6 +27,12 @@ The first ten rules examine the same as-of snapshot separately. The last two rea
 
 A veto blocks new paper signals at the decision close. Already queued fills use the next open. The next close cannot retroactively change that open. Start a fresh paper journal on upgrade and retain prior backups separately. Existing historical simulations, the standalone Portfolio page, Lite reruns and the original bot.py CLI do not run this committee.
 
+## Sector checks
+
+For banks the desk omits industrial debt, operating cash flow and FCFF tests. Nonpositive equity triggers a veto. The forensic reviewer abstains if any of NIM, slippages, gross and net NPA, credit cost, capital adequacy and deposit funding is missing. Lower NIM, capital adequacy or deposit funding, or a rise in any of the four credit risk measures, prompts caution when an annual comparison is available. Check the reported comparison count. These directions are screening assumptions and do not test regulatory compliance. Other recognized financial firms lack a dedicated model and receive a forensic abstention. A peer discount alone gives no financial issuer a supporting vote.
+
+The [investment memo](MEMO.md) shows the fresh screen for held names without position-specific triggers. [Portfolio stress](RISKBOOK.md) shows the aggregate effect of shared exposures. An explicit unresolved thesis break in `disclosures.csv` blocks new entries and triggers an exit review for priced holdings. A drop in price alone cannot establish a broken thesis.
+
 ## Optional context.csv
 
 Use dated evidence that was public by the analysis cutoff. Values below are invented. Replace the source with a document link or identifier. Supply a single latest reported quarter-to-quarter change per issuer and publication date. Use INDIA for the national rate. Inputs are user-supplied and unverified.
@@ -40,6 +46,8 @@ available,symbol,metric,value,source
 Rate changes expire after 45 days and ownership changes after 120. Future rows are ignored. Duplicate dated metrics, empty sources and impossible ranges are rejected. Quotes and filings must share a consistent split and bonus adjustment basis.
 
 ## Forward evidence
+
+[Paired comparison](COMPARISON.md) tracks the screen and the additional committee filter over 10, 252 and 756 sessions. The separate analyst timing diagnostic below starts a new series at committee version 1.1.
 
 Scheduled daily runs use prior dated reports in private/briefings. Cloud runs use the previous stored report in the same paper or research stream. Keep one consistent universe and one run per session. Use separate folders for new experiments. Demo, unverified and ad hoc desktop runs cannot build a scorecard.
 
