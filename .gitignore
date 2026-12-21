@@ -17,3 +17,8 @@ cloud/terraform/.terraform/
 portfolio.json
 portfolio-*.json
 data/*personal*
+# Locally supplied and exported research inputs
+data/*.csv
+decision-replay.json
+decision-scenario.json
+my-replay.json

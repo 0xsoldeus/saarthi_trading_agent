@@ -37,6 +37,28 @@ let unsaved=empty(),doc=empty(),example=false,report=null,verified=false,busy=fa
 function requireOK(ok,why){if(!ok)throw Error(why)}
 function validDate(x){return typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x}
 const positive=x=>Number.isFinite(x)&&x>0
+function noPrice(h,asof,message){
+ const reasons=[message]
+ if(h.plan.review<=asof)reasons.push('Thesis review due')
+ Object.assign(h,{status:'NO PRICE',price:null,value:null,pnl:null,quote:'',budget_used:null,trail_line:null,reasons})
+}
+function reviewClose(h,price,quote,peak,asof,reasons=[]){
+ const {q,cost,plan}=h,value=q*price,basis=q*cost,pnl=value-basis,trail=peak*(1-plan.trail/100)
+ // Subtracting two similar rupee amounts can lose a few digits at an exact threshold.
+ const loss=Math.max(0,-pnl),tolerance=4*Number.EPSILON*Math.max(value,basis)
+ const reached=fraction=>loss>0&&loss+tolerance>=fraction*plan.budget
+ let urgent=reached(1)
+ if(urgent)reasons.push('Loss budget reached')
+ else if(reached(.8))reasons.push('At least 80% of loss budget used')
+ if(price<=trail+4*Number.EPSILON*peak){
+  reasons.push('Closing drawdown threshold reached')
+  urgent=urgent||plan.horizon==='SWING'
+ }
+ if(plan.review<=asof)reasons.push('Thesis review due')
+ if(quote<asof)reasons.push('Quote predates today. Confirm the last market session.')
+ Object.assign(h,{price,quote,value,pnl,budget_used:100*loss/plan.budget,trail_line:trail,reasons,
+                  status:urgent?'EXIT REVIEW':reasons.length?'REVIEW':'MONITOR'})
+}
 function compute(book,asof){
  requireOK(book.version===1&&Array.isArray(book.entries)&&book.entries.length<=20000,'Invalid backup')
  let names=new Map(),ids=new Set(),realized=0
@@ -68,15 +90,9 @@ function compute(book,asof){
  for(const h of names.values()){
   if(!h.lots.length)continue
   const q=h.lots.reduce((z,l)=>z+l.q,0),cost=h.lots.reduce((z,l)=>z+l.q*l.cost,0),plan=h.plan,mark=h.marks.at(-1)
-  const r={symbol:h.symbol,q,cost:cost/q,plan,status:'NO PRICE',reasons:['Record a closing price for this holding.']}
-  if(mark){
-   let peak=Math.max(...h.marks.map(m=>m.price)),v=q*mark.price,pnl=v-cost,used=Math.max(0,-pnl)*100/plan.budget,trail=peak*(1-plan.trail/100),why=[],urgent=false
-   if(used>=100){urgent=true;why.push('Loss budget reached')}else if(used>=80)why.push('At least 80% of loss budget used')
-   if(mark.price<=trail){why.push('Closing drawdown threshold reached');urgent=urgent||plan.horizon==='SWING'}
-   if(plan.review<=asof)why.push('Thesis review due')
-   if(mark.date<asof)why.push('Quote predates today. Confirm the last market session.')
-   Object.assign(r,{price:mark.price,value:v,pnl,budget_used:used,trail_line:trail,quote:mark.date,status:urgent?'EXIT REVIEW':why.length?'REVIEW':'MONITOR',reasons:why})
-  }
+  const r={symbol:h.symbol,q,cost:cost/q,plan}
+  if(mark)reviewClose(r,mark.price,mark.date,Math.max(...h.marks.map(m=>m.price)),asof)
+  else noPrice(r,asof,'Record a closing price for this holding.')
   positions.push(r)
  }
  return {positions,realized}
@@ -96,7 +112,8 @@ function render(){
  $('summary').innerHTML=[['Open cost',money(rows.reduce((z,r)=>z+r.q*r.cost,0))],['Market value',missing?'Incomplete':money(total('value'))],['Unrealized',missing?'—':money(total('pnl'))],['Realized',money(calc.realized)]].map(x=>'<article><small>'+x[0]+'</small><b>'+x[1]+'</b></article>').join('')
  $('positions').innerHTML=rows.length?rows.map(r=>'<div><div class=row><b>'+esc(r.symbol)+' · '+r.q+' shares</b><span class="badge '+(r.status==='MONITOR'?'':r.status==='EXIT REVIEW'?'red':'amber')+'">'+esc(r.status)+'</span></div><p>Average '+money(r.cost)+' · Close '+money(r.price)+' '+esc(r.quote||'')+' · P&L '+money(r.pnl)+'</p>'+
  (r.budget_used!=null?'<progress max=100 value="'+Math.min(100,r.budget_used)+'"></progress><p>'+r.budget_used.toFixed(1)+'% of loss budget used · Trail '+money(r.trail_line)+'</p>':'')+
- esc(r.reasons.join(' · ')||'No configured threshold crossed.')+'<details><summary>'+esc(r.plan.horizon)+' · review '+esc(r.plan.review)+'</summary>'+esc(r.plan.thesis)+'<p>Reassess if '+esc(r.plan.invalid)+'</p></details></div>').join(''):'<p>Record your first purchase or try the example. Enter the closing price separately.</p>'
+ esc(r.reasons.join(' · ')||'No configured threshold crossed.')+(r.notes?'<p>'+esc(r.notes.join(' · '))+'</p>':'')+
+ '<details><summary>'+esc(r.plan.horizon)+' · review '+esc(r.plan.review)+'</summary>'+esc(r.plan.thesis)+'<p>Reassess if '+esc(r.plan.invalid)+'</p></details></div>').join(''):'<p>Record your first purchase or try the example. Enter the closing price separately.</p>'
  $('activity').innerHTML='<table><tr><th>Date</th><th>Symbol</th><th>Event</th><th>Shares</th><th>Price</th></tr>'+doc.entries.slice(-50).reverse().map(e=>'<tr>'+[e.date,e.symbol,e.side,e.quantity??'—',money(e.price)].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>'
 }
 async function request(data){
@@ -168,27 +185,30 @@ function inspect(text,book,asof){
   const b=[...(data.get(h.symbol)||new Map()).values()].sort((a,b)=>a.d.localeCompare(b.d))
   const pp=b.filter(x=>x.d>=h.plan.date)
   if(!pp.length||pp.at(-1).d!==end){
-   Object.assign(h,{status:'NO PRICE',price:null,value:null,pnl:null,quote:'',budget_used:null,trail_line:null,reasons:['Latest CSV close missing']})
+   noPrice(h,end,'Latest CSV close missing')
    continue
   }
-  const price=pp.at(-1).c,pnl=(price-h.cost)*h.q,budget=-Math.min(0,pnl)*100/h.plan.budget,peak=pp.reduce((y,z)=>Math.max(y,z.c),0),trail=peak*(1-h.plan.trail/100)
-  const why=['Single CSV source. Verify the data.']
-  let urgent=budget>=100
-  if(budget>=80)why.push(urgent?'Loss budget reached':'80% of budget used')
-  if(price<=trail){why.push('Closing drawdown threshold reached');urgent=urgent||h.plan.horizon==='SWING'}
-  if(h.plan.review<=end)why.push('Thesis review due')
+  const price=pp.at(-1).c,peak=pp.reduce((y,z)=>Math.max(y,z.c),0),why=[]
+  h.notes=['Single CSV source. Verify the data.']
+  if(end<asof)h.notes.push('CSV ends before '+asof+'. Confirm the last market session.')
   if(h.plan.date<b[0].d)why.push('Peak history incomplete')
-  if(b.length>=22){
+  if(h.plan.horizon==='SWING'){
+   if(b.length<10)h.notes.push('10-session mean unavailable.')
+   else if(b.slice(-10).reduce((v,r)=>v+(r.c-price),0)>0)why.push('Below 10-session mean')
+  }
+  if(b.length>=21){
    const prior=b.slice(-21,-1).map(r=>r.v).sort((a,b)=>a-b)
-   const delta=100*(price/b.at(-21).c-1),spike=b.at(-1).v*2/(prior[9]+prior[10]),high=Math.max(...b.slice(-22,-2).map(r=>r.c))
+   const delta=100*(price/b.at(-21).c-1),spike=b.at(-1).v*2/(prior[9]+prior[10])
    const thin=b.slice(-20).reduce((v,r)=>v+r.c*r.v,0)/20<5e7
    if(delta>=30&&spike>=3)why.push('Rapid rise with unusual volume')
    if(thin&&(delta>=30||spike>=3))why.push('Thin liquidity alongside unusual trading')
+   h.notes.push('20-session move '+delta.toFixed(1)+'% · volume '+spike.toFixed(1)+'× prior median')
+  }else h.notes.push('20-session move and volume checks unavailable.')
+  if(b.length>=22){
+   const high=Math.max(...b.slice(-22,-2).map(r=>r.c))
    if(b.at(-2).c>high&&price<high&&price<=.97*b.at(-2).c)why.push('Failed breakout')
-   if(h.plan.horizon==='SWING'&&price<b.slice(-10).reduce((v,r)=>v+r.c,0)/10)why.push('Below 10-session mean')
-   why.push('20-session move '+delta.toFixed(1)+'% · volume '+spike.toFixed(1)+'× prior median')
-  }else why.push('Fewer than 22 price rows. Pattern checks skipped.')
-  Object.assign(h,{status:urgent?'EXIT REVIEW':'REVIEW',price,value:h.q*price,pnl,quote:end,budget_used:budget,trail_line:trail,reasons:why})
+  }else h.notes.push('Failed breakout check unavailable.')
+  reviewClose(h,price,end,peak,end,why)
  }
  return {positions:review.positions,asof:end}
 }

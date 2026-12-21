@@ -1,11 +1,11 @@
 """Long-equity position reviews and dated evidence. Never routes an order."""
 from collections import defaultdict, deque
-from datetime import date, timedelta
+from datetime import date
 from statistics import median,mean
 import math
+import thesis
 from engine import check, symbol, num
 
-TAGS={'PROMOTION','PROMOTER_SALE','PLEDGE_RISE','ASM','GSM','AUDITOR_EXIT','DEFAULT','THESIS_BROKEN','RESULT_MISS','CONTRACT_LOSS'}
 HARD={'AUDITOR_EXIT','DEFAULT','THESIS_BROKEN','CONTRACT_LOSS'}
 def dt(x):
     d=date.fromisoformat(x)
@@ -53,7 +53,7 @@ def ledger(doc,cutoff):
     for s,q in lots.items():
         if q:
             n=sum(x[0] for x in q)
-            positions[s]=dict(q=n,cost=sum(x[0]*x[1] for x in q)/n,plan=plans[s])
+            positions[s]=dict(q=n,purchased=str(q[0][2]),cost=sum(x[0]*x[1] for x in q)/n,plan=plans[s])
     return positions,sales
 
 def signals(bars):
@@ -66,14 +66,27 @@ def signals(bars):
     return dict(change=round(change,2),spike=round(spike,2),turnover=round(flow,2),
                 rapid=change>=30,heavy=spike>=3,thin=flow<5,reversal=reversal)
 
-def review(a,x,doc=None,events=()):
-    end=dt(a['asof']); by=defaultdict(list)
-    for r in events:
-        d=dt(r['available'])
-        if d>end:continue
-        s=symbol(r['symbol'])
-        check(r['kind'] in TAGS and r['source'].strip(),'Unknown event or missing source')
-        if (end-d).days<=30:by[s].append([str(d),r['kind'],r['source']])
+def accounts_warning(f):
+    if not f:
+        return False
+    if f.get('financial'):
+        return f['stale'] or f['sector_review'][0] in ('VETO', 'CAUTION', 'ABSTAIN')
+    return f['stale'] or f['fcf']<0 or f['de'] is None or f['de']>2
+
+def review(a,x,doc=None,events=None):
+    end=dt(a['asof'])
+    if events is None:
+        events=x.get('risk_events', ())
+    histories=thesis.history(x.get('disclosures', ()), events, end, x['book'])
+    states={s:thesis.resolve(items) for s,items in histories.items()}
+    by=defaultdict(list)
+    for s,items in histories.items():
+        for r in items:
+            if r['origin']=='risk_events.csv' and r['kind'] not in thesis.STATES and not r['expired']:
+                by[s].append([r['date'],r['kind'],r['source']])
+        state=states[s]
+        if state['status']=='BROKEN':
+            by[s].append([state['date'],state['kind'],state['source']])
     if doc is not None:
         pos,sales=ledger(doc,end)
     else:
@@ -90,13 +103,23 @@ def review(a,x,doc=None,events=()):
         if 'PROMOTION' in kinds and (m['rapid'] or m['heavy'] or 'PROMOTER_SALE' in kinds):
             reasons.append('Promotion coincides with a trading or ownership warning')
         if kinds&{'ASM','GSM'}:reasons.append('Reported exchange surveillance measure')
-        if kinds&HARD:reasons.append('Material event requires thesis review')
+        state=states.get(s) or thesis.resolve(())
+        if state['status']=='BROKEN':
+            detail=state['assumption'] or state['fact']
+            reasons.append(f"Thesis broken · {detail} · {state['date']} · {state['source']}")
+        if (kinds & HARD) - {'THESIS_BROKEN'}:
+            reasons.append('Material event requires thesis review')
         if {'PLEDGE_RISE','PROMOTER_SALE'}<=kinds:reasons.append('Reported pledge increase and promoter selling')
-        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),urgent=bool(kinds&HARD))
+        flags[s]=dict(**m,reasons=reasons,events=sorted(by[s]),thesis=state,urgent=bool(kinds&HARD))
     for s,h in pos.items():
         plan=h.get('plan')
         if s not in x['book']:
-            positions.append(dict(symbol=s,status='NO PRICE',reasons=['Add the holding to the price universe'],**h))
+            reasons=['Add the holding to the price universe']
+            for d,kind,source in sorted(by[s]):
+                label='Urgent review' if kind in HARD else 'Review'
+                reasons.append(f'{label} · {d} · {kind} · {source}')
+            if plan and dt(plan['review'])<=end:reasons.append('Thesis review due')
+            positions.append(dict(symbol=s,status='NO PRICE',reasons=reasons,**h))
             continue
         b=x['book'][s];p=b[-1][1];cost=h['cost']*h['q'];pnl=p*h['q']-cost
         reasons=list(flags[s]['reasons']);urgent=flags[s]['urgent']
@@ -106,9 +129,10 @@ def review(a,x,doc=None,events=()):
             peak=max(r[1] for d,r in zip(x['days'],b) if d>=start)
             trail_line=peak*(1-float(plan['trail'])/100)
             budget_used=max(0,-pnl)/float(plan['budget'])*100
-            if budget_used>=100:urgent=True;reasons.append('Loss budget reached')
-            elif budget_used>=80:reasons.append('At least 80% of loss budget used')
-            if p<=trail_line:
+            tolerance=4*math.ulp(max(cost,p*h['q']))
+            if pnl<0 and -pnl+tolerance>=float(plan['budget']):urgent=True;reasons.append('Loss budget reached')
+            elif pnl<0 and -pnl+tolerance>=.8*float(plan['budget']):reasons.append('At least 80% of loss budget used')
+            if p<=trail_line+4*math.ulp(peak):
                 reasons.append('Closing drawdown threshold reached')
                 urgent |= plan['horizon']=='SWING'
             if plan['horizon']=='SWING' and p<mean(r[1] for r in b[-10:]):reasons.append('Close below 10-session mean')
@@ -116,7 +140,8 @@ def review(a,x,doc=None,events=()):
             if start<x['days'][0]:reasons.append('Peak history incomplete')
         else:reasons.append('Define a personal thesis and risk budget')
         f=a['facts'].get(s)
-        if f and (f['stale'] or f['fcf']<0 or f['de'] is None or f['de']>2):reasons.append('Review cash flow, leverage or filing age')
+        if accounts_warning(f):
+            reasons.append('Review financial sector evidence or filing age' if f.get('financial') else 'Review cash flow, leverage or filing age')
         if not f and plan and plan['horizon']=='LONG':reasons.append('Annual accounts missing')
         if any(c['status']!='DOCUMENTS MATCH' and s in c['symbol'].split(', ') for c in a['cases']):
             reasons.append('Unresolved contract evidence')
@@ -128,7 +153,7 @@ def review(a,x,doc=None,events=()):
     return dict(asof=str(end),flags=flags,positions=positions,sales=sales,
                 source='Personal ledger' if doc is not None else 'Imported positions')
 
-def attach(a,x,doc=None,events=()):
+def attach(a,x,doc=None,events=None):
     a['guard']=review(a,x,doc,events)
     for row in a['watch']:
         flags=a['guard']['flags'][row[0]]['reasons']
@@ -149,8 +174,11 @@ def prepare(doc,cutoff):
 
 def bind(a,x,doc):
     import hashlib,json
-    a['guard']=review(a,x,doc,x.get('risk_events',[]))
+    a['guard']=review(a,x,doc)
     if 'context' in x:
-        import council
+        import council, memo, riskbook
         council.attach(a,x)
+        x['purchases']={h['symbol']:h['purchased'] for h in a['guard']['positions']}
+        a['memos']=memo.build(a,x)
+        a['riskbook']=riskbook.build(a,x)
     a['id']=hashlib.sha256(json.dumps([a['id'],a['guard']],sort_keys=True).encode()).hexdigest()[:16]

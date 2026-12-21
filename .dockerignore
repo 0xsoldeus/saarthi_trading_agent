@@ -13,3 +13,10 @@ cloud/*
 !cloud/__init__.py
 !cloud/Dockerfile
 !guard.py
+!council.py
+!filings.py
+!comparison.py
+!replay.py
+!memo.py
+!riskbook.py
+!thesis.py

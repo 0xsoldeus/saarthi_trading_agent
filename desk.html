@@ -3,16 +3,23 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#172831;font:14px/1.52 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #dbe2e5;background:white;padding:9px 13px;border-radius:8px;max-width:100%}button,select{cursor:pointer}button:hover{filter:brightness(.95);border-color:#0b8474}button:disabled{opacity:.5;cursor:default}button{font-weight:600}.go{background:#087765;color:white;border-color:#087765}.danger{color:#ac3727;border-color:#efc6bd}.tiny{font-size:12px;padding:5px 10px}aside{width:216px;background:#10252c;color:#d2dfe1;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:25px 15px;overflow:auto}aside h2{color:white;font-size:23px;margin:0 10px 32px;letter-spacing:-.7px}aside h2 svg{vertical-align:-6px;margin-right:10px}nav button{width:100%;text-align:left;background:none;border:0;color:#becccf;font-weight:500;padding:10px 12px;margin-bottom:3px}nav button:hover{background:#233a42}.active{background:#24514f;color:#fff}nav svg{vertical-align:-4px;margin-right:12px}.navlabel,small{font-size:11px;font-weight:650;letter-spacing:1.2px;text-transform:uppercase}.navlabel{color:#87a0a6;margin:19px 12px 8px}.foot{margin-top:auto;font-size:12px;color:#aac0c3;padding:22px 12px 0}main{margin-left:216px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #e1e6e9;min-height:68px;padding:12px 3.2%}header select{border:0;font-weight:700;background:#f3f6f7}article{max-width:1550px;padding:26px 3.2% 50px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.3}h3{font-size:16px;letter-spacing:-.25px}p,.dim,small,label{color:#60747e}p{margin:6px 0 13px}label{font-size:12px;display:block}label input,label select,textarea{display:block;margin:5px 0 10px;width:100%;color:#16353b}.grid,.split,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}.split{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr)}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}section{background:white;border:1px solid #e0e6e8;border-radius:13px;padding:20px;min-width:0;box-shadow:0 2px 3px #1231}section+section:not(.grid section,.split section,.pair section){margin-top:16px}b.num{font-size:clamp(19px,2vw,29px);display:block;letter-spacing:-1px;margin:5px 0}em,.tag{font-size:11px;letter-spacing:.45px;font-style:normal;font-weight:700;color:#08745f;background:#e3f5ee;padding:5px 9px;border-radius:6px;display:inline-block}.gold{background:#fff1d7;color:#905710}.gray{color:#58707b;background:#eef2f4}.neg{color:#b84731}.pos{color:#047660}.scroll{overflow:auto;margin:12px -4px 0}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}td,th{white-space:nowrap;border-bottom:1px solid #edf0f1;padding:11px 10px}th{font-size:11px;color:#647681;background:#f6f8f9;letter-spacing:.4px;text-transform:uppercase}td:first-child{font-weight:600}td:last-child{white-space:normal;min-width:94px;overflow-wrap:anywhere}.line{border-bottom:1px solid #e7edef;padding:13px 0}.line:last-child,tr:last-child td{border:0}.line p{margin:3px 0}.note{padding:12px 16px;background:#fff2db;color:#794918;border-radius:9px;margin:12px 0}.plot{width:100%;display:block;margin-top:12px}.link{border:0;color:#087765;padding:3px;background:transparent}.mono{font:12px monospace;overflow-wrap:anywhere}#err{color:#932e21;margin:10px 3%;white-space:pre-line}#busy{position:fixed;bottom:15px;right:15px;background:#10252c;color:white;padding:12px 20px;border-radius:10px}hr{border:0;border-top:1px solid #e1e7ea;margin:15px 0}a{color:#087765}.lead{margin-bottom:18px}.lead p{margin:4px 0}.plain{white-space:pre-line;overflow-wrap:anywhere}.ticker{font-weight:bold;font-size:17px}summary{cursor:pointer;font-weight:600}details{margin:10px 0}
 @media(max-width:1080px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}aside{width:185px;padding:17px 7px}main{margin-left:185px}}
 @media(max-width:760px){aside{position:static;width:auto;padding:10px}aside h2{margin-bottom:6px;font-size:19px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.navlabel,.foot{display:none}main{margin:0}.pair{grid-template-columns:1fr}section{padding:14px}h1{font-size:23px}.grid{gap:9px}article{padding:16px 12px}.num{overflow-wrap:anywhere}}
+.memo{border-top:4px solid #087765;overflow-wrap:anywhere}.memo h2{font-size:25px}.memo p{margin-bottom:0;color:#435b64}.memo .pair{gap:24px}.memo .implied{margin:10px 0;gap:10px;font-size:12px}.memo .num{margin:0;font-size:23px}.memo .challenge{background:#f1f6f5;border-radius:10px;padding:15px}.challenge small{color:#226357}.scale{margin-top:15px}.scale>div{display:grid;grid-template-columns:44px 1fr minmax(82px,auto);align-items:center;gap:10px;margin:16px 0}.scale>div>div{background:#f1f4f6;border-radius:3px}.scale i{display:block;height:10px;border-radius:3px;background:#8bbdb2}.scale b{text-align:right}.scale>div:nth-child(2) i{background:#138472}.scale>div:last-child i{background:#cb8728}.scale>div:last-child{border-top:1px solid #dce3e3;padding-top:12px}
+td{white-space:normal;overflow-wrap:anywhere}td:first-child,.tape td:not(:last-child),.tape button{white-space:nowrap}.tape td{padding:7px 6px}.tape td:last-child{min-width:195px}.tape button{font-size:13px}#replayDetail{margin:15px 0}.tape .scroll{max-height:560px}.tape th{position:sticky;top:0}.tape td:first-child{position:sticky;left:0;background:white}.tape th:first-child{left:0;z-index:1}.memo .row>span{max-width:100%}.memo+.grid{margin-top:14px}
+@media(max-width:760px){.memo .implied{grid-template-columns:repeat(2,minmax(0,1fr))}.memo .challenge{gap:15px}.tape .scroll{max-height:390px}}
+#probabilities tr:last-child td{background:#edf6f3;color:#0a5e52;font-weight:700}
+#probabilities td:nth-child(n+2),#probabilities th:nth-child(n+2){text-align:right;white-space:nowrap}
+#probabilities td,#probabilities th{padding:9px 6px;min-width:0}
 @media print{aside,header,button{display:none}main{margin:0}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:10px}}
 </style>
-<aside><h2><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#65dfbf" d="M1 29L13 3H23L11 29Z"/><path fill="#fac568" d="M15 29L23 12L31 29Z"/></svg>Saarthi</h2><nav></nav><div class=foot>Local research desk<br>Paper mode only &nbsp; · &nbsp; 0.4</div></aside>
+<aside><h2><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#65dfbf" d="M1 29L13 3H23L11 29Z"/><path fill="#fac568" d="M15 29L23 12L31 29Z"/></svg>Saarthi</h2><nav></nav><div class=foot>Local research desk<br>Paper mode only &nbsp; · &nbsp; 1.1</div></aside>
 <main><header></header><div id=err></div><article>Preparing the research desk…</article></main><div id=busy hidden>Checking data…</div>
 <script>
 const SNAP=null;
 const $=id=>document.getElementById(id),esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const n=(x,k=2)=>x==null?'—':Number(x).toLocaleString('en-IN',{maximumFractionDigits:k,minimumFractionDigits:k}),rs=x=>'₹'+n(x),pct=x=>x==null?'—':(x>0?'+':'')+n(x)+'%',sign=x=>x==null?'—':'<span class="'+(x<0?'neg':'pos')+'">'+pct(x)+'</span>',avg=x=>x.reduce((a,b)=>a+b,0)/x.length
-const pages=['Overview','Think tank','Opportunities','Swing analysis','Options lab','Contracts','Companies','Portfolio','Backtests','Risk centre','Data & settings']
+const pages=['Overview','Think tank','Opportunities','Swing analysis','Options lab','Contracts','Companies','Portfolio','Backtests','Risk centre','Data & settings','Investment memo','Decision replay']
 const icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9','M3 18l6-7 4 3 8-10M15 4h6v6','M3 4l9 15 9-15 M3 19h18','M3 8l9-5 9 5zM5 10v8m7-8v8m7-8v8M3 21h18','M3 21V4h11v17M14 11h7v10M7 8h3M7 12h3M7 16h3','M3 7h18v14H3zM8 7V3h8v4M3 12h18M11 12v2h2v-2','M4 6v14h17M8 16v-4m5 4V4m5 12V8','M12 2l8 4v7q-1 6-8 9-7-3-8-9V6zM8 12l3 3 5-6','M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-8 0v6']
+icons.push('M5 3h10l4 4v14H5z M9 9h3 M9 13h6 M9 17h6','M3 11a9 9 0 1 1 2 7M3 5v6h6 M12 7v5l4 2')
 let A,J,S,P=0,H=false,saved=false,working=false,lastQ='',lastAnswer='',timer=null
 const btn=(label,act,cls='')=>'<button class="'+cls+'" onclick="'+act+'">'+label+'</button>',go=(i,label=pages[i],cls='link')=>btn(label,'page('+i+')',cls),tag=(t,c='')=>'<em class="'+c+'">'+esc(t)+'</em>',line=(h,b)=>'<div class=line><strong>'+h+'</strong><p>'+b+'</p></div>',box=(h,b)=>'<section><h3>'+h+'</h3>'+b+'</section>',card=(h,v,b)=>'<section><small>'+h+'</small><b class=num>'+v+'</b><span class=dim>'+b+'</span></section>',grid=(...c)=>'<div class=grid>'+c.join('')+'</div>',split=(x,y,c='split')=>'<div class='+c+'>'+x+y+'</div>',tbl=(head,rows)=>rows.length?'<div class=scroll><table><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>':'<p>No matching records in this dataset.</p>'
 const field=(id,h,v,typ='number',etc='')=>'<label>'+h+'<input id="'+id+'" type="'+typ+'" value="'+esc(v)+'" '+etc+'></label>',select=(id,h,vals,v,act='')=>'<label>'+h+'<select id="'+id+'" onchange="'+act+'">'+vals.map(([x,t])=>'<option value="'+esc(x)+'" '+(x==v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'
@@ -32,17 +39,169 @@ function plot(arr,second=[],labels=[],zero=false){
 }
 function choose(s,i=3){S=s;lastAnswer='';lastQ='';page(i)}
 function radar(rows){return tbl('Symbol|Close|Day|vs 50d|Screen|Committee|Evidence',rows.map(r=>{let v=A.prices[r[0]];return [btn(r[0],"choose('"+r[0]+"')",'link'),rs(v.at(-1)),sign(100*(v.at(-1)/v.at(-2)-1)),sign(r[3]),status(r),A.council?.[r[0]]?btn(A.council[r[0]].action,"choose('"+r[0]+"',1)",'link'):'—',esc(r[6])]}))}
+const money=x=>x==null?'—':rs(x),percent=x=>x==null?'—':n(x)+'%'
+const driver={growth:'Sales growth',margin:'EBIT margin',wacc:'WACC',terminal:'Terminal growth',reinvest:'Reinvestment',tax:'Tax rate'}
+function sourceLink(value,synthetic=A.demo){
+ if(!value)return '—'
+ if(synthetic||!/^https:\/\/[^\s/]+/i.test(value))return esc(value)
+ return '<a target="_blank" rel="noopener noreferrer" href="'+esc(value)+'">Source ↗</a>'
+}
+function filingTable(rows,synthetic=A.demo){
+ return tbl('Issuer|Period end|Revision|Published · IST|First seen · IST|Source|SHA-256',rows.map(r=>[
+   esc(r.symbol),esc(r.period_end),esc(r.revision_id),esc(r.published_at),esc(r.first_seen_at||'Assumed immediate'),
+   sourceLink(r.source,synthetic),'<span class=mono>'+esc(r.source_hash)+'</span>']))
+}
+function rangeBar(m){
+ const values=m.scenarios.map(s=>s.value).concat(m.price)
+ const max=Math.max(...values)
+ return '<div class=scale>'+values.map((v,i)=>
+  '<div><span>'+['Bear','Base','Bull','Close'][i]+'</span><div><i style="width:'+100*v/max+'%"></i></div><b>'+money(v)+'</b></div>').join('')+'</div>'
+}
+function baselineTable(b){
+ if(!b)return ''
+ const p=b.prior, q=b.current
+ const title=r=>esc(r.period)+(r.revision?' · '+esc(r.revision):'')
+ return '<details><summary>Accounts before purchase vs now · prior session '+esc(b.asof)+'</summary>'+
+  tbl('Measure|Before purchase|Current report',[
+   ['Statement',title(p),title(q)],
+   ...Object.keys(q.measures).map(k=>[esc(k),n(p.measures[k]),n(q.measures[k])]),
+   ['Source',sourceLink(p.source),sourceLink(q.source)]])+
+  '<p>Reconstructed from the available history. Verify the reporting periods, revision IDs and adjustment basis.</p></details>'
+}
+function thesisStatus(state){
+ if(!state||state.status==='UNRECORDED')return ''
+ const label={BROKEN:'Broken',RESTORED:'Restored',EXPIRED:'Warning expired'}[state.status]
+ return '<div class=plain>Thesis · '+tag(label,state.status==='BROKEN'?'gold':'gray')+' &nbsp; '+
+   esc(state.date)+' · '+esc(state.origin)+' · '+sourceLink(state.source)+'</div>'
+}
+function investmentMemo(){
+ const m=A.memos?.[S], c=A.council?.[S]
+ if(!m||!c)return box('Memo unavailable','<p>Run the full desktop analysis to evaluate new company data.</p>')
+ const quality=m.quality, keys=Object.keys(quality[0]||{}).filter(k=>!['date','source'].includes(k))
+ const revisions=(A.revisions||[]).filter(r=>r.symbol===S)
+ const lead='<div class="row"><div><small>'+esc(A.facts[S]?.sector||'Sector missing')+' · '+esc(A.asof)+'</small><h2>'+esc(S)+' &nbsp; '+money(m.price)+'</h2></div>'+
+   '<div>Fresh capital &nbsp; '+tag(m.decision,m.decision==='RESEARCH'?'':'gold')+' &nbsp; '+go(1,'Committee →')+'</div></div>'
+ const detail=m.sensitivity[0], base=m.scenarios[1]
+ const expectations=base?
+   '<div class="pair implied"><div><small>Sales growth</small><b class=num>'+percent(m.implied_growth)+'</b>At '+percent(base.margin)+' EBIT margin</div>'+
+   '<div><small>EBIT margin</small><b class=num>'+percent(m.implied_margin)+'</b>At '+percent(base.growth)+' growth</div></div>'+
+   '<p>Two independent five-year estimates with the other base inputs fixed. A dash means no solution within the tested bounds.</p>'+
+   '<b>Largest sensitivity · '+esc(driver[detail.driver])+'</b><p>'+percent(detail.lower)+' to '+percent(detail.upper)+' moves value by '+money(detail.swing)+' per share.</p>':
+   '<p>'+esc(m.model)+'</p>'
+ const summary='<section class=memo>'+lead+
+   '<div class=pair><div><h3>Value per share</h3>'+(base?rangeBar(m):'<p>Range unavailable.</p>')+'</div>'+
+   '<div><h3>What does this price imply?</h3>'+expectations+'</div></div>'+
+   '<div class="pair challenge"><div><small>Strongest counterargument</small><p>'+esc(m.counterargument)+'</p></div>'+
+   '<div><small>What would change the decision?</small><p>'+esc(m.catalyst)+'</p></div></div>'+
+   '<div class=row><span><b>Would I open this today?</b> '+esc(m.reopen)+'</span>'+
+   (c.held?'<span>Holding &nbsp;'+tag(c.action,c.action==='MONITOR'?'':'gold')+'</span>':'')+'</div>'+
+   '<p class=dim>'+(base?esc(m.model)+' ':'')+'This memo guides research. It cannot queue an order.</p></section>'
+ const model=base?box('Assumptions and sensitivity',
+   tbl('Case|Value / share|Growth %|EBIT %|WACC %|Terminal %|Reinvest %|Tax %',m.scenarios.map(r=>[esc(r.case),money(r.value),...Object.keys(driver).map(k=>n(r[k]))]))+
+   '<details><summary>Change one assumption at a time</summary>'+
+   tbl('Input|Lower|Value|Upper|Value|Absolute change',m.sensitivity.map(d=>[esc(driver[d.driver]),percent(d.lower),money(d.low),percent(d.upper),money(d.high),money(d.swing)]))+
+   '<p>Reverse DCF searches sales growth from −99% to 100% and EBIT margin from 0% to 100%. Load valuation.csv to replace the illustrative cases.</p></details>'):''
+ const holding=m.changes.length?box('Since purchase','<div class=plain>'+m.changes.map(esc).join('\n')+'</div>'+baselineTable(m.baseline)+go(7,'Review portfolio exposure →')):''
+ const accounts=box('Business quality · up to five annual statements',
+   '<p>'+esc(m.interpretation)+'</p>'+
+   (quality.length?tbl('Measure|'+quality.map(q=>esc(q.date)).join('|'),[
+    ...keys.map(k=>[esc(k),...quality.map(q=>n(q[k]))]),['Source',...quality.map(q=>sourceLink(q.source))]]):'<p>Annual accounts unavailable for this issuer.</p>')+
+   '<p>'+esc(A.filing_note)+' Cutoff '+esc(A.cutoff)+'.</p>'+
+   (revisions.length?'<details><summary>Selected filing revisions</summary>'+filingTable(revisions)+'</details>':''))
+ const evidence=box('Dated evidence',thesisStatus(m.thesis)+'<p>Facts are supplied by the researcher. The assumption column records a judgment to test. Award, executable backlog, revenue and collections are separate observations.</p>'+
+   tbl('Available|Kind|Reported fact|Input|Document|Assumption to test',m.facts.map(r=>[esc(r.date),esc(r.kind),esc(r.fact),esc(r.origin),sourceLink(r.source),esc(r.assumption||'—')])))
+ return summary+holding+model+accounts+evidence
+}
+function stressBook(){
+ const b=A.riskbook
+ if(!b?.positions.length)return ''
+ const cols=r=>[money(r.value),money(r.gap_loss),money(r.selloff_loss),esc(r.days),esc(r.thin_days)]
+ return box('Portfolio stress · '+esc(A.guard.source),'<p>'+esc(b.assumption)+'</p>'+
+  (b.notes.length?'<div class=note>'+b.notes.map(esc).join(' ')+'</div>':'')+
+  tbl('Holding|Value|Gap loss|Sell-off loss|Days to exit|Half volume · days',[
+   ...b.positions.map(h=>[esc(h.symbol),...cols(h)]),[b.missing.length?'Priced subtotal':'Whole book',...cols(b)]])+
+  line('Shared exposures','Losses below assume a single shock to each group. Read each row separately.')+
+  tbl('Risk|Exposure|Book %|Shock|Loss|Loss by holding',b.groups.map(g=>[
+   esc(g.kind),esc(g.tag),percent(g.pct),percent(-g.shock_pct),money(g.loss),
+   Object.entries(g.by_symbol).map(([s,v])=>esc(s)+' '+money(v)).join(' · ')]))+
+  '<details><summary>Exposure sources</summary>'+tbl('Group|Issuer|Available|Source',b.groups.flatMap(g=>g.evidence.map(e=>[esc(g.tag),esc(e.symbol),esc(e.available),sourceLink(e.source)])))+'</details>')
+}
+function comparisonPanel(){
+ const c=A.comparison
+ const intro='<p>Original screen and committee use the same unheld candidates and 1% cash slots. Estimated next-open entry and closing mark include costs on both sides. Exposure is entry value divided by reserved capital. These are independent observations, not compounded portfolio returns.</p>'
+ if(!c)return box('Does the committee help?',intro+'<p>Checked daily and cloud reports freeze new observations for 10, 252 and 756 sessions. No forward outcomes in this report.</p>')
+ return box('Screen vs committee · frozen decisions',intro+'<p>Decisions through '+esc(c.asof)+' · report '+esc(c.report)+'</p>'+
+  tbl('Sessions|Sample|Cases|Entries|Costs|Exposure|Net|Net / reserved',c.rows.flatMap(r=>['screen','committee'].map(k=>{
+    const z=r[k]
+    return [r.sessions,k==='screen'?'Screen':'Screen + committee',r.n,z.entries,money(z.costs),percent(z.exposure_pct),money(z.net),percent(z.return_pct)]
+  })))+line('What the vetoes cost or saved','An avoided loss or missed gain uses the screen outcome after fees. WAIT decisions are counted separately.')+
+  tbl('Sessions|Pending|Skipped|Unfilled|Vetoes|Losses avoided ₹|Gains forgone ₹|Waits|Wait net ₹',c.rows.map(r=>[r.sessions,r.pending,r.skipped,r.unfilled,r.vetoes,money(r.losses_avoided),money(r.gains_forgone),r.waits,money(r.wait_net)]))+
+  '<details><summary>Recently matured decisions</summary>'+tbl('Sessions|Symbol|From|Through|Decision|Qty|Entry|Mark|Cost / side|Screen net',c.recent.slice().reverse().map(r=>[
+    r.sessions,esc(r.symbol),esc(r.date),esc(r.end),esc(r.action),r.quantity,money(r.entry),money(r.exit),n(r.bps)+' bps',money(r.net)]))+'</details>')
+}
+let tape=null, selectedSession=0
+async function replayTemplate(){
+ const sample=await api({op:'replay'})
+ if(sample)download('decision-scenario.json',JSON.stringify(sample,null,2))
+}
+async function runReplay(){
+ const file=$('scenario').files[0]
+ if(!file||file.size>1000000)return alert('Select a JSON scenario up to 1 MB.')
+ let scenario
+ try{scenario=JSON.parse(await file.text())}catch{return alert('Invalid scenario JSON.')}
+ if(!scenario||!Array.isArray(scenario.sessions))return alert('Use the replay template with a sessions array.')
+ const result=await api({op:'replay',scenario,filing_mode:$('replayMode').value})
+ if(result){tape=result;selectedSession=0;page(12)}
+}
+function replayDetail(d){
+ const r=d.rows[selectedSession]
+ return box('<div class=row><span>'+esc(r.symbol)+' · '+esc(r.date)+'</span>'+tag(r.status,r.status==='OPEN'?'gray':'gold')+'</div>',
+  '<p>Cutoff '+esc(r.cutoff)+' · '+esc(r.action||'No corporate action')+' · adjusted 50-session mean '+money(r.mean_50)+' · total return '+percent(r.return_pct)+'</p>'+
+  '<div class=pair><div>'+line('Open · '+money(r.open),esc(r.execution)+(r.fill?' · cap '+n(r.fill.participation_cap,0)+' shares · queued '+esc(r.fill.queued_at):''))+
+    line('Session fees · '+money(r.fees),r.fill?Object.entries(r.fill.charges).map(([k,v])=>esc(k)+' '+money(v)).join(' · ')||'No fill':'No fill')+
+    line('Realized change · '+money(r.realized),'Cash distribution '+money(r.distribution)+' · remaining cost basis '+money(r.basis))+'</div>'+
+    '<div>'+line('Close · '+money(r.close),esc(r.decision)+' · '+esc(r.reason))+
+    line('Next open',esc(r.signal||'Nothing queued'))+
+    line('No-fill stress',money(r.stress_cash)+' cash · '+esc(r.stress_shares)+' shares · '+money(r.stress_nav)+' NAV')+'</div></div>'+
+   '<details><summary>Filings and committee reasoning at cutoff</summary>'+filingTable(r.filings,!tape)+
+   tbl('Member|View|Reason',r.views.map(v=>[esc(v.name),esc(v.stance),esc(v.reason)]))+'</details>')
+}
+function selectSession(i){
+ selectedSession=i
+ $('replayDetail').innerHTML=replayDetail(tape||A.decision_replay)
+ document.querySelectorAll('.tape button').forEach((b,j)=>b.className=j===i?'go tiny':'link')
+ $('replayDetail').scrollIntoView?.({block:'nearest'})
+}
+function decisionReplay(){
+ const d=tape||A.decision_replay
+ const controls=SNAP?'':box('Run your own scenario','<p>Download the editable example. Import a scenario with one equity and up to 60 sessions. This separate experiment never updates the portfolio or paper journal.</p>'+
+  btn('Download example JSON','replayTemplate()')+'<div class=pair><label>Scenario JSON<input id=scenario type=file accept=".json"></label>'+
+  select('replayMode','Filing availability',[['live','Publication and receipt'],['publication','Reconstruct missing receipts']],'live')+'</div>'+
+  btn('Run scenario','runReplay()','go')+(tape?' '+btn('Clear scenario','tape=null;selectedSession=0;page(12)'):''))
+ if(!d)return controls||box('Standalone experiment','<p>Use the practice workspace or python3 replay.py for a synthetic ten-session example.</p>')
+ const summary=d.warnings.map(w=>grid(card('Exit warning',money(w.price),esc(w.at)),card('First simulated fill',money(w.first_price),esc(w.first_fill||'Awaiting execution')),
+  card('Gross loss',w.first_fill?money(w.gross_loss):'—',w.first_fill?percent(w.budget_pct)+' of '+money(w.budget):'No exit yet'),
+  card('Net realized P&L',w.first_fill?money(w.net_realized):'—',w.complete?'Closed':'Exit incomplete'))).join('')
+ const rows=d.rows.map((r,i)=>[btn(esc(r.date),'selectSession('+i+')',i===selectedSession?'go tiny':'link'),esc(r.execution),money(r.cash),r.shares,money(r.nav),money(r.stress_nav),
+  tag(r.decision,r.decision.includes('REVIEW')?'gold':'gray'),esc([r.evidence,r.action,r.signal].filter(Boolean).join(' · '))])
+ return '<div class=row>'+tag(tape?'Imported scenario':'Synthetic example · separate from the selected company','gold')+
+  btn('Export replay JSON',"download('decision-replay.json',JSON.stringify(tape||A.decision_replay,null,2))",'tiny')+'</div>'+
+  summary+box('Session ledger · '+d.rows.length+' sessions','<p>'+esc(d.assumption)+' Select a date for the full record.</p><div class=tape>'+
+  tbl('Session|At the open|Cash|Shares|NAV|No-fill NAV|At the close|Evidence, actions and queue',rows)+'</div>')+
+  '<div id=replayDetail>'+replayDetail(d)+'</div>'+controls
+}
+
 function overview(){
  let v=series(),up=A.watch.filter(r=>r[3]>0).length,c=A.watch.filter(r=>r[1]=='REVIEW').length,f=A.facts[S]
  return grid(card('Above 50-day mean',up+' / '+A.watch.length,'Selected universe'),card('For review',c,'Screen matches'),card('Contracts',A.cases.length,'Grouped by case'),card('Replay drawdown',n(A.base.drawdown_pct)+'%','Peak to trough'))+
  split(box('<div class=row><span>'+S+' &nbsp; '+rs(v.at(-1))+'</span>'+sign((v.at(-1)/v.at(-2)-1)*100)+'</div>','<p>Closing price in INR &nbsp; · &nbsp; Last 90 sessions</p>'+plot(v.slice(-90),[],A.days.slice(-90))),
- box('Research briefing',line('01 &nbsp; Market breadth',n(100*up/A.watch.length,0)+'% of the loaded universe is above its 50-session mean.')+line('02 &nbsp; '+S,esc(watch()[6])+'. '+(f?'Free cash flow of ₹'+n(f.fcf)+' crore.':'Annual accounts missing.'))+line('03 &nbsp; Risk check',A.blocked?'Resolve the review pause before continuing.':'The replay reserves 1% of initial capital per slot. No broker orders.')+go(1,'Open think tank →')))+
+ box('Research briefing',line('01 &nbsp; Market breadth',n(100*up/A.watch.length,0)+'% of the loaded universe is above its 50-session mean.')+line('02 &nbsp; '+S,esc(watch()[6])+'. '+(f?f.financial?'Check sector-specific capital and risk metrics.':'Free cash flow of ₹'+n(f.fcf)+' crore.':'Annual accounts missing.'))+line('03 &nbsp; Risk check',A.blocked?'Resolve the review pause before continuing.':'The replay reserves 1% of initial capital per slot. No broker orders.')+go(11,'Investment memo →')+' &nbsp; '+go(1,'Think tank →')))+
  box('<div class=row>Opportunity radar'+go(2,'View all →')+'</div>',radar(A.watch.slice(0,5)))
 }
 function thesis(){
  let r=watch(),f=A.facts[S],v=series(),ev=A.events.filter(e=>e[1]==S),cs=A.cases.filter(c=>c.symbol.split(', ').includes(S))
  return [['Technical view',S+' closed at '+rs(v.at(-1))+', '+pct(r[3])+' versus its 50-session mean. '+r[6]+'.'],
- ['Accounts',f?'Reported '+f.date+'. Free cash flow ₹'+n(f.fcf)+' crore. ROCE proxy '+pct(f.roce)+'. P/E '+n(f.pe)+'. '+(f.stale?'Accounts are stale.':''):'No annual filing loaded. Valuation is unavailable.'],
+ ['Accounts',f?'Accounts '+f.date+'. '+(f.financial?f.sector_review[1]:'Free cash flow ₹'+n(f.fcf)+' crore. ROCE proxy '+pct(f.roce))+'. P/E '+n(f.pe)+'. '+(f.stale?'Accounts are stale.':''):'No annual filing loaded. Valuation is unavailable.'],
  ['Events',ev.length+' tagged headlines and '+cs.length+' contract groups. '+cs.map(x=>x.status).join(', ')+' No revenue assumed.'],
  ['Bear case','A close below '+rs(avg(v.slice(-10)))+' would be below the current 10-session exit line. '+(f&&f.peer&&f.pe>f.peer?'P/E exceeds the sector median. ':'')+'Gaps, crowding and earnings revisions can invalidate the setup.'],
  ['Risk decision',r[1]+'. '+r[6]+'. '+(A.demo?'Synthetic data only. ':'')+'Research as of '+A.asof+'. No loss guarantee.']]
@@ -60,7 +219,7 @@ function panelReview(){
  if(!c)return '<p>Open the full desktop edition to run the committee on imported prices.</p>'
  const count=k=>c.views.slice(0,10).filter(v=>v.stance===k).length
  const summary=grid(card(c.held?'Holding review':'New position',esc(c.action),c.veto?'New entries blocked':'Research only'),card('Evidence coverage',(10-c.missing.length)+' / 10','Specialists with inputs'),card('Supporting',count('SUPPORT'),'Rule checks'),card('Concerns',count('CAUTION')+count('VETO'),'Includes specialist vetoes'))
- return summary+box('Investment committee · '+esc(S),'<p>As of '+esc(A.asof)+' · 12 rule-based reviews. A veto blocks new paper entries. Missing evidence counts as an abstention. No automatic sales. Reload after editing My investments.</p>'+
+ return summary+box('<div class=row>Investment committee · '+esc(S)+go(11,'Read memo →')+'</div>','<p>As of '+esc(A.asof)+' · 12 rule-based reviews. A veto blocks new paper entries. Missing evidence counts as an abstention. No automatic sales. Reload after editing My investments.</p>'+
  line('Risk decision',esc(c.views[11].reason))+line('Challenge',esc(c.views[10].reason))+
  tbl('Analyst|View|Evidence and reasoning|Source',c.views.map((v,i)=>[esc((i+1)+'. '+v.name),tag(v.stance,['CAUTION','VETO'].includes(v.stance)?'gold':'gray'),esc(v.reason),esc(v.source||'—')]))+
  '<p>These views share data. Counts are descriptive and carry no calibrated probability of profit.</p>')+historyPanel()
@@ -76,44 +235,92 @@ function swing(){let v=series(),r=watch(),w=A.config.window;return grid(card('Cl
 function options(){
  let opts=A.options.filter(o=>o.date==A.asof)
  if(!opts.length)return box('Option chain unavailable','<p>Use the full release to load a matching dated options.csv with paired bid and ask quotes.</p>'+go(10))
- return split(box('Expiry payoff simulator',select('contract','Long one lot · selected pair',opts.map((o,i)=>[i,o.symbol+' · '+o.expiry+' · '+o.strike]),0,'payoff()')+select('strategy','Structure',[['both','Long straddle'],['call','Long call'],['put','Long put']],'both','payoff()')+field('fees','Total assumed fees in ₹',0,'number','min=0 oninput="payoff()"')+'<div id=legs></div>'),box('Profit or loss at expiry','<div id=pay></div>'),'pair')+
+ return box('Quote lab · indicative marks only','<p>Hypothetical payoffs use both legs’ asks when selected. Quote changes are not realized strategy returns. No official settlement or broker execution is inferred.</p>')+split(box('Expiry payoff simulator',select('contract','Long one lot · selected pair',opts.map((o,i)=>[i,o.symbol+' · '+o.expiry+' · '+o.strike]),0,'payoff()')+select('strategy','Structure',[['both','Long straddle'],['call','Long call'],['put','Long put']],'both','payoff()')+field('fees','Total fees for one lot in ₹',0,'number','min=0 step=0.01 oninput="payoff()"')+'<div id=legs></div>'),box('Hypothetical expiry payoff','<div id=pay></div>'),'pair')+
  box('Implied minus realized variance','<p>Ex-post comparison using supplied spot observations through expiry. Squared volatility points. Irregular or missing data can distort this estimate. Never used to select a trade.</p>'+tbl('Symbol|From|Expiry|IV %|Realized %|Difference',A.variance.slice(-6).reverse().map(r=>[...r.slice(0,3),...r.slice(3).map(x=>n(x))])))+
- box('Observed straddle marks','<p>Fixed strike and expiry, entry asks to next available bids. Missing exits excluded. Before fees. Overlapping observations cannot be added as portfolio returns.</p>'+tbl('Symbol|From|To|Strike|Expiry|Change',A.marks.slice(-10).reverse().map(m=>[esc(m.symbol),m.start,m.end,m.strike,m.expiry,rs(m.pnl_before_fees)])))
+ box('Observed straddle marks','<p>Fixed strike and expiry, entry asks to next available bids. Missing exits excluded. Before fees. Overlapping observations cannot be added as portfolio returns.</p>'+tbl('Symbol|From|To|Strike|Expiry|Timing|Change',A.marks.slice(-10).reverse().map(m=>[esc(m.symbol),m.start,m.end,m.strike,m.expiry,m.timed?'Timed':'Unverified',rs(m.pnl_before_fees)])))
+}
+// Integrate the standard normal density via its power series around zero.
+// In the far tails the remaining probability is below display precision.
+function normalCDF(z){
+ if(z<=-8.3)return 0
+ if(z>=8.3)return 1
+ let term=z,sum=z
+ for(let k=3;k<401;k+=2){
+   term*=z*z/k
+   if(sum+term===sum)break
+   sum+=term
+ }
+ return Math.min(1,Math.max(0,.5+sum*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)))
+}
+function expiryScenarios(o,strategy,fee){
+ const call=strategy!=='put',put=strategy!=='call',k=o.strike
+ const years=(Date.parse(o.expiry)-Date.parse(o.date))/(365*86400000)
+ const forward=o.forward??o.spot*Math.exp(o.rate*years),sd=o.iv_pct/100*Math.sqrt(years)
+ const z=price=>(Math.log(price/forward)+sd*sd/2)/sd
+ // Keep the IV and the distribution fixed. Only the selected debit changes.
+ const ask=(call?o.call:0)+(put?o.put:0)
+ const midpoint=strategy==='both'?o.premium_mid:o[strategy+'_mid']
+ function scenario(label,premium){
+   if(premium==null)return {label,debit:null,prob:null}
+   const lower=put&&k>premium?normalCDF(z(k-premium)):0
+   const upper=call?normalCDF(-z(k+premium)):0
+   return {label,debit:premium*o.lot,prob:100*(lower+upper)}
+ }
+ return [scenario('Midpoint',midpoint),scenario('Asking price',ask),
+         scenario('Ask + fees',ask+fee/o.lot)]
 }
 function payoff(){
- let o=A.options.filter(o=>o.date==A.asof)[+$('contract').value],k=o.strike,t=$('strategy').value,call=t!='put',put=t!='call',fee=+$('fees').value
- if(fee<0||!Number.isFinite(fee)){ $('pay').textContent='Use non-negative fees.';return}
- let debit=(call*o.call+put*o.put)*o.lot+fee,step=Math.max(k*.15,1.25*debit/o.lot),xs=Array.from({length:101},(_,i)=>Math.max(0,k-step)+i*(step+Math.min(k,step))/100)
- let value=x=>(call*Math.max(x-k,0)+put*Math.max(k-x,0))*o.lot-debit
- $('legs').innerHTML=line('Premium plus fees · maximum loss',rs(debit)+' for '+o.lot+' units')+line('Expiry break-even',[(put&&k>debit/o.lot)?rs(k-debit/o.lot):'',call?rs(k+debit/o.lot):''].filter(Boolean).join(' / ')||'None')+line('Ask per unit','Call '+rs(o.call)+' · Put '+rs(o.put))
- $('pay').innerHTML=plot(xs.map(value),[],xs.map(x=>n(x,0)),true)+'<p>Horizontal axis · underlying at expiry. Vertical axis · ₹ per lot.</p>'+line('ATM pair analytics · both legs','IV '+n(o.iv_pct)+'% · Rank '+n(o.rank)+' · Percentile '+n(o.percentile)+' · Skew '+n(o.skew_pp)+' pp')+line('Straddle Greeks · one lot','Δ '+n(o.delta,3)+' · Γ '+n(o.gamma,5)+' · Vega '+n(o.vega)+' per IV point')+line('Straddle model · before fees','Risk-neutral profit probability '+n(o.prob)+'% · one-lot gamma exposure '+rs(o.gammaMove)+' per 1% move. Neither a win-rate forecast nor market-wide dealer positioning.')+'<p>Mid-quote IV, zero dividends. One-day minimum. No order or margin calculation.</p>'
+ const o=A.options.filter(o=>o.date===A.asof)[+$('contract').value],k=o.strike
+ const strategy=$('strategy').value,call=strategy!=='put',put=strategy!=='call'
+ const fee=Number($('fees').value)
+ if($('fees').value===''||fee<0||!Number.isFinite(fee)){
+   $('legs').innerHTML=''
+   $('pay').textContent='Enter a nonnegative total fee for one lot.'
+   return
+ }
+ const scenarios=expiryScenarios(o,strategy,fee),debit=scenarios[2].debit
+ const step=Math.max(k*.15,1.25*debit/o.lot)
+ const xs=Array.from({length:101},(_,i)=>Math.max(0,k-step)+i*(step+Math.min(k,step))/100)
+ const value=x=>(call*Math.max(x-k,0)+put*Math.max(k-x,0))*o.lot-debit
+ const breaks=[put&&k>debit/o.lot?rs(k-debit/o.lot):'',call?rs(k+debit/o.lot):''].filter(Boolean)
+ $('legs').innerHTML='<h3>Model probability of profit at expiry</h3>'+
+   '<div id=probabilities>'+tbl('Price basis|One-lot cost|Probability',scenarios.map(r=>[r.label,money(r.debit),percent(r.prob)]))+'</div>'+
+   '<p>The chart and break-even prices use the ask plus fees. All rows use the same risk-neutral distribution and ATM midpoint IV. These estimates cannot predict fills or real-world win rates.</p>'+
+   line('Maximum loss at ask plus fees',rs(debit)+' for '+o.lot+' units')+
+   line('Expiry break-even',breaks.join(' / ')||'None')+
+   line('Ask per unit',[call?'Call '+rs(o.call):'',put?'Put '+rs(o.put):''].filter(Boolean).join(' · '))
+ $('pay').innerHTML=plot(xs.map(value),[],xs.map(x=>n(x,0)),true)+
+   '<p>Horizontal axis · underlying at expiry. Vertical axis · ₹ per lot after fees.</p>'+
+   line('ATM pair analytics · both legs','IV '+n(o.iv_pct)+'% · Rank '+n(o.rank)+' · Percentile '+n(o.percentile)+' · Skew '+n(o.skew_pp)+' pp')+
+   line('Straddle Greeks · one lot','Δ '+n(o.delta,3)+' · Γ '+n(o.gamma,5)+' · Vega '+n(o.vega)+' per IV point. Gamma exposure '+rs(o.gammaMove)+' per 1% move.')+
+   line(esc(o.model||'Date-only quotes'),o.timed?'Forward '+money(o.forward)+' · parity interval '+money(o.forward_low)+' to '+money(o.forward_high)+' across '+o.pair_count+' pairs. '+esc(o.observed_at)+' · max age '+n(o.age_seconds)+'s. Smaller leg bid / ask size '+o.bid_size+' / '+o.ask_size+' units.':'No synchronized quotes. Treat this zero-dividend IV as an unverified diagnostic.')
 }
-function contracts(){return box('Procurement evidence','<p>Notice → signed award → issuer filing. A matching value does not establish revenue or cash collection.</p>'+tbl('Case|Issuer|Status|₹ crore|Updated',A.cases.map(r=>[esc(r.case),esc(r.symbol),tag(r.status,r.status=='DOCUMENTS MATCH'?'':'gold'),esc(r.crore),esc(r.latest.slice(0,10))]))+A.cases.map(c=>c.documents.length?'<details><summary>'+esc(c.case)+' · Source records</summary>'+c.documents.map(d=>line(esc(d.stage)+' · '+esc(d.available_at),esc(d.url))).join('')+'</details>':'').join(''))+box('Corporate and public notices',tbl('Date|Symbol|Stage|Headline|Source',A.events.map(x=>x.map(esc))))}
-function companies(){return box('Annual accounts • non-financial companies','<p>₹ crore except ratios. Comparison uses the latest published row through '+A.asof+'. A peer median requires at least two other profitable peers.</p>'+tbl('Symbol|Sector|Sales growth|P/E|Peer P/E|ROCE*|D/E|FCF|FCF yield',Object.entries(A.facts).map(([s,f])=>[btn(s,"choose('"+s+"',6)",'link'),esc(f.sector),sign(f.growth),n(f.pe),n(f.peer),pct(f.roce),n(f.de),n(f.fcf),pct(f.yieldPct)])))+box('Source · '+S,A.facts[S]?line(esc(A.facts[S].date)+' '+(A.facts[S].stale?'· STALE':''),esc(A.facts[S].source))+'<p>* EBIT divided by year-end debt plus equity. Free cash flow uses cash from operations less capex. Sales growth compares annual releases 270–460 days apart.</p>':'<p>Supply fundamentals.csv for this issuer.</p>')}
+function contracts(){return box('Procurement evidence','<p>Notice → signed award → issuer filing. A matching value does not establish revenue or cash collection.</p>'+tbl('Case|Issuer|Status|₹ crore|Updated',A.cases.map(r=>[esc(r.case),esc(r.symbol),tag(r.status,r.status=='DOCUMENTS MATCH'?'':'gold'),esc(r.crore),esc(r.latest.slice(0,10))]))+A.cases.map(c=>c.documents.length?'<details><summary>'+esc(c.case)+' · Source records</summary>'+c.documents.map(d=>line(esc(d.stage)+' · '+esc(d.available_at),sourceLink(d.url))).join('')+'</details>':'').join(''))+box('Corporate and public notices',tbl('Date|Symbol|Stage|Headline|Source',A.events.map(x=>x.map(esc))))}
+function companies(){return box('Annual accounts · select a memo','<p>₹ crore except ratios. '+esc(A.filing_note||'')+' Through '+esc(A.cutoff||A.asof)+'. Financial firms use separate checks. A peer median requires at least two other profitable peers.</p>'+tbl('Symbol|Sector|Sales growth|P/E|Peer P/E|ROCE*|D/E|FCF|FCF yield',Object.entries(A.facts).map(([s,f])=>[btn(s,"choose('"+s+"',11)",'link'),esc(f.sector),sign(f.growth),n(f.pe),n(f.peer),pct(f.roce),n(f.de),n(f.fcf),pct(f.yieldPct)])))+box('Source · '+S,A.facts[S]?line(esc(A.facts[S].date)+' '+(A.facts[S].stale?'· STALE':''),sourceLink(A.facts[S].source))+'<p>* EBIT divided by year-end debt plus equity. Free cash flow uses cash from operations less capex. Sales growth compares annual observations 270–460 days apart.</p>':'<p>Supply filings.csv or legacy fundamentals.csv for this issuer.</p>')}
 function alerts(){
  const g=A.guard
  let top=SNAP?'':'<a class="link" href="/portfolio" target="_blank" rel="noopener">Open my personal ledger →</a>'
  if(!g)return top
- let rows=g.positions.map(h=>[Object.hasOwn(A.council||{},h.symbol)?btn(h.symbol,"choose('"+h.symbol+"',1)",'link'):esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')])
+ let rows=g.positions.map(h=>[Object.hasOwn(A.council||{},h.symbol)?btn(h.symbol,"choose('"+h.symbol+"',1)",'link'):esc(h.symbol),tag(h.status,h.status==='MONITOR'?'':'gold'),h.q,h.pnl==null?'—':rs(h.pnl),h.budget_used==null?'—':n(h.budget_used)+'%',esc(h.reasons.join(' · ')||'No threshold crossed')+thesisStatus(g.flags[h.symbol]?.thesis)])
  return box('Position reviews · '+esc(g.source),top+'<p>As of '+esc(g.asof)+'. Review prompts only. Missing prices are never treated as zero. No orders are placed.</p>'+tbl('Symbol|Review|Shares|Open P&L|Budget used|Reason',rows)+g.positions.filter(h=>h.plan).map(h=>'<details><summary>'+esc(h.symbol)+' · '+esc(h.plan.horizon)+' · '+esc(h.plan.review)+'</summary>'+esc(h.plan.thesis)+'<p>Reassess if '+esc(h.plan.invalid)+'</p></details>').join(''))
 }
 function riskEvidence(){
  if(!A.guard)return ''
  let flags=Object.entries(A.guard.flags).filter(([s,f])=>f.reasons.length||f.events.length)
- return box('Unusual trading and disclosures','<p>Heuristic review signals. An unusual move is not proof of manipulation. No flag is not clearance.</p>'+tbl('Symbol|20-day move|Volume vs median|Reason or source',flags.map(([s,f])=>[esc(s),sign(f.change),n(f.spike)+'×',esc([...f.reasons,...f.events.map(e=>e.join(' · '))].join(' / '))])))
+ return box('Unusual trading and disclosures','<p>Research prompts only. The historical warning study caught 0.66% of qualifying declines. An unusual move is not proof of manipulation. No flag is not clearance.</p>'+tbl('Symbol|20-day move|Volume vs median|Reason or source',flags.map(([s,f])=>[esc(s),sign(f.change),n(f.spike)+'×',esc([...f.reasons,...f.events.map(e=>e.join(' · '))].join(' / '))])))
 }
 function portfolio(){
  let hs=Object.entries(A.holdings),sum=f=>hs.reduce((z,[s,h])=>z+f(h),0),v=sum(h=>h.price*h.q),c=sum(h=>h.cost*h.q)
- return alerts()+grid(card('Holdings',rs(v),'Excludes cash'),card('Cost',rs(c),'Imported average'),card('Unrealized',rs(v-c),'Before tax and fees'),card('HHI',v?n(sum(h=>(h.price*h.q/v)**2)*10000,0):'—','10,000 = one name'))+
- box('Imported holdings',tbl('Symbol|Shares|Cost each|Latest|Weight|Unrealized',hs.map(([s,h])=>[s,h.q,rs(h.cost),rs(h.price),n(h.price*h.q/v*100)+'%',rs((h.price-h.cost)*h.q)])))+
- box('Realized FIFO lots','<p>Long equities only. Net of supplied charges, before tax. Export JSON for the full lot record.</p>'+tbl('Symbol|Buy|Sell|Shares|Days|Net ₹',A.sales.slice(-20).reverse().map(r=>[...r.slice(0,5),rs(r[5])])))+
- box('Forward paper journal','<p>Separate from holdings and historical replays. Each advance settles the previous session’s queued decisions at the supplied open and records new ones. Requires checked files and consecutive sessions.</p>'+(SNAP||A.demo?tag('Full application with checked inputs required','gold'):btn('Record '+A.asof,'advance()','go'))+(J&&!A.demo?line('Journal cash '+rs(J.cash),esc(JSON.stringify(J.pending)))+tbl('Session|NAV|Fills|Next open',J.history.slice(-30).reverse().map(x=>[x.day,rs(x.nav),esc(JSON.stringify(x.fills)),esc(JSON.stringify(x.pending))])):''))
+ return alerts()+stressBook()+(hs.length?grid(card('Imported holdings',rs(v),'Excludes cash'),card('Cost',rs(c),'Imported average'),card('Imported open P&L',rs(v-c),'Before tax and fees'),card('HHI',v?n(sum(h=>(h.price*h.q/v)**2)*10000,0):'—','10,000 = one name'))+
+ box('Imported holdings',tbl('Symbol|Shares|Cost each|Latest|Weight|Unrealized',hs.map(([s,h])=>[s,h.q,rs(h.cost),rs(h.price),n(h.price*h.q/v*100)+'%',rs((h.price-h.cost)*h.q)]))):'')+
+ box('Imported trades · realized FIFO lots','<p>Long equities only. Net of supplied charges, before tax. Export JSON for the full lot record.</p>'+tbl('Symbol|Buy|Sell|Shares|Days|Net ₹',A.sales.slice(-20).reverse().map(r=>[...r.slice(0,5),rs(r[5])])))+
+ box('Forward paper journal','<p>Separate from holdings and historical replays. Each advance settles the previous session’s queued decisions at the supplied open and records new ones. Requires checked files and consecutive sessions.</p>'+(SNAP||A.demo||A.filing_mode==='publication'?tag('Full application with checked live inputs required','gold'):btn('Record '+A.asof,'advance()','go'))+(J&&!A.demo?line('Journal cash '+rs(J.cash),esc(JSON.stringify(J.pending)))+tbl('Session|NAV|Fills|Next open',J.history.slice(-30).reverse().map(x=>[x.day,rs(x.nav),esc(JSON.stringify(x.fills)),esc(JSON.stringify(x.pending))])):''))
 }
 async function advance(){if(A.demo||H||A.quality.length)return alert('Resolve the data check or pause first.');let j=await api({op:'paper',id:A.id});if(j){J=j;page(7)}}
 function parameters(){let c=A.config;return '<div class=grid>'+field('capital','Capital ₹',c.capital)+field('limit','Drawdown pause % · up to 5',c.limit)+field('bps','Cost per side · basis points',c.bps)+select('window','Breakout sessions',[10,20,40].map(x=>[x,x]),c.window)+'</div>'}
 function backtests(){
  let b=A.base,c=A.config
- return box('Price-only simulation','<div class=note>Historical check · The default 20-session rule lost 0.48% in a separate 12-stock test from March 2016 through December 2021. No demonstrated edge. See Validation.html in the release.</div>'+parameters()+btn('Run backtest','run(true)','go')+'<p>Next open · four slots at 1% each · idle cash earns zero. Events, holdings and annual accounts excluded.</p>')+
+ return comparisonPanel()+box('Price-only simulation','<div class=note>Historical check · The default 20-session rule lost 0.48% in a separate 12-stock test from March 2016 through December 2021. No demonstrated edge. See Validation.html in the release.</div>'+parameters()+btn('Run backtest','run(true)','go')+'<p>Next open · four slots at 1% each · idle cash earns zero. Events, holdings and annual accounts excluded.</p>')+
  grid(card('Final NAV',rs(b.nav),pct(100*(b.nav/c.capital-1))),card('Drawdown',pct(b.drawdown_pct),'Closing NAV'),card('Double fees',rs(A.stress.nav),'Stress test'),card('Fills',b.trades.length,'Entries and exits'))+
  grid(card('Mean exposure',n(b.mean_exposure)+'%','Closing invested share'),card('Closed trades',b.closed,'Win rate '+pct(b.win_pct)),card('Over budget',b.unaffordable,'Signals below one share'),card('Cancelled',b.cancelled,'Opening cost above cap'))+
  box('Net liquidation value','<p>Green · strategy &nbsp; '+(A.bench.length?'Gold · 4% initial benchmark allocation, 96% cash':'No benchmark supplied')+'</p>'+plot(b.curve,A.bench,A.days.slice(50)))+
@@ -121,23 +328,24 @@ function backtests(){
  box('Last 30 simulated fills',tbl('Session|Symbol|Side|Shares|Open|Realized',b.trades.slice(-30).reverse().map(x=>[...x.slice(0,4),rs(x[4]),x[5]==null?'—':rs(x[5])])))
 }
 function risks(){return riskEvidence()+split(box('Research controls',line('Manual pause',H?'Active':'Inactive')+btn(H?'Resume research':'Pause new candidates','halt()','danger')+line('Drawdown guard',A.config.limit+'% · observed at session close. Gaps can exceed this threshold.')+line('Simulation cap',rs(A.config.capital*.01)+' per entry · four slots · no leverage')+line('Execution','No broker order routes. Pausing does not close real positions.')),box('Data checks',(A.quality.length?A.quality.map(x=>line('Review',esc(x))).join(''):'<p>Calendar and reference rows agree. Verify provider independence.</p>')+line('Simulation pause','Base '+A.base.paused+' · Stress '+A.stress.paused)+line('Run fingerprint',esc(A.id))+go(10,'Change inputs →')),'pair')+box('File fingerprints',Object.entries(A.files).map(([x,h])=>line(esc(x),'<span class=mono>'+esc(h)+'</span>')).join('')||'<p>Generated practice data</p>')}
-const schemas={context:'available,symbol,metric,value,source',risk_events:'available,symbol,kind,source',bars:'date,symbol,open,close,volume',reference:'date,symbol,open,close,volume',fundamentals:'date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',holdings:'symbol,quantity,average_cost',trades:'date,symbol,side,quantity,price,charges',benchmark:'date,close',contracts:'case_id,symbol,stage,available_at,crore,url',events:'date,symbol,kind,title,source',options:'date,expiry,symbol,spot,strike,side,lot,bid,ask,rate',sessions:'date',pkscreener:'date,Stock'}
+const schemas={filings:'period_end,published_at,first_seen_at,revision_id,source_hash,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source,cash_cr,working_capital_cr,maintenance_capex_cr,expansion_capex_cr,nim_pct,slippages_pct,gnpa_pct,nnpa_pct,credit_cost_pct,capital_adequacy_pct,deposit_funding_pct',valuation:'available,symbol,case,growth,margin,wacc,terminal,reinvest,tax',disclosures:'available,symbol,kind,fact,source,assumption',exposures:'available,symbol,kind,tag,active,source',context:'available,symbol,metric,value,source',risk_events:'available,symbol,kind,source',bars:'date,symbol,open,close,volume',reference:'date,symbol,open,close,volume',fundamentals:'date,symbol,sector,sales_cr,profit_cr,cfo_cr,capex_cr,debt_cr,equity_cr,ebit_cr,shares_cr,source',holdings:'symbol,quantity,average_cost',trades:'date,symbol,side,quantity,price,charges',benchmark:'date,close',contracts:'case_id,symbol,stage,available_at,crore,url',events:'date,symbol,kind,title,source',options:'date,expiry,symbol,spot,strike,side,lot,bid,ask,rate,quoted_at,observed_at,bid_size,ask_size',sessions:'date',pkscreener:'date,Stock'}
 function settings(){
  let today=new Date(Date.now()+19800000).toISOString().slice(0,10)
  return box('Start an analysis',select('mode','Source',[['demo','Practice • invented companies'],['upload','Import CSV files'],['folder','Read the data folder'],['broker','OpenAlgo + Upstox'],...(saved?[['saved','Last saved import']]:[])],A.demo?'demo':'saved','sourceChanged()')+
  '<div id=external>'+field('end','Last completed trading session · IST',A.demo?today:A.asof,'date')+
+ select('filingMode','filings.csv · evidence at cutoff',[['live','Require publication and ingestion'],['publication','Reconstruct missing receipts · no paper']],A.filing_mode==='publication'?'publication':'live')+
  '<div id=upload><label>Choose all files for this run together<input type=file multiple accept=".csv" id=files></label><p>Use the exact template names. A successful import replaces the saved input set. Keep backups.</p></div><div id=broker><label>Instrument mapping JSON<textarea id=mapping placeholder="Enter verified ticker and NSE instrument key pairs"></textarea></label><p>Uses OPENALGO_APIKEY and UPSTOX_TOKEN set outside this app. Connect OpenAlgo to a separate provider. No login or order placement.</p></div><div id=folder><label><input type=checkbox id=feeds style="width:auto;display:inline"> Read trusted RSS sources from data/feeds.json</label></div></div>'+parameters()+btn('Start analysis','run(false)','go')+' <span id=auto></span><p>Data is saved unencrypted in the private folder on this computer. Do not share it.</p>')+
- box('Download CSV templates','<p>Use UTF-8, one row per record, dates as YYYY-MM-DD. Include 65+ aligned days in bars.csv. Single-source input produces a diagnostic report only.</p>'+Object.keys(schemas).map(k=>btn(k+'.csv',"download('"+k+".csv',schemas['"+k+"']+'\\n')",'tiny')).join(' '))+
+ box('Download CSV templates','<p>Use UTF-8, one row per record, dates as YYYY-MM-DD. Include 65+ aligned days in bars.csv. Use filings.csv for timestamped annual revisions or fundamentals.csv for legacy dates. Optional fields can be blank. Single-source input produces a diagnostic report only.</p>'+Object.keys(schemas).map(k=>btn(k+'.csv',"download('"+k+".csv',schemas['"+k+"']+'\\n')",'tiny')).join(' '))+
  box('Daily briefing','<p>While this tab and server stay open, read the data folder once after 17:15 IST on weekdays. Supply dated files first. A holiday or missing file can block the run. This never advances the paper ledger.</p>'+btn(timer?'Stop daily refresh':'Enable folder refresh','schedule()'))
 }
 function sourceChanged(){let m=$('mode').value;for(let id of ['external','upload','folder','broker'])$(id).hidden=!(id=='external'?m!='demo':id=='upload'?['upload','broker'].includes(m):m==id)}
 function download(name,txt){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function page(i){
  P=i;window.scrollTo(0,0)
- document.querySelector('nav').innerHTML=pages.map((t,j)=>({0:'Workspace',2:'Research',7:'Manage'}[j]?'<div class=navlabel>'+({0:'Workspace',2:'Research',7:'Manage'}[j])+'</div>':'')+go(j,'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[j]+'"/></svg>'+t,i==j?'active':'')).join('')
+ document.querySelector('nav').innerHTML=[0,11,1,2,3,4,5,6,7,12,8,9,10].map(j=>({0:'Workspace',2:'Research',7:'Manage'}[j]?'<div class=navlabel>'+({0:'Workspace',2:'Research',7:'Manage'}[j])+'</div>':'')+go(j,'<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[j]+'"/></svg>'+pages[j],i==j?'active':'')).join('')
  document.querySelector('header').innerHTML='<div class=row>'+(SNAP?'':'<a class="link" href="/portfolio" target="_blank" rel="noopener">My investments</a>')+tag(A.demo?'Synthetic demo':'Historical data',A.demo?'gold':'gray')+'<span class=dim>'+A.asof+' &nbsp; / &nbsp; NSE</span></div><div class=row><select aria-label="Selected company" onchange="choose(this.value,P)">'+Object.keys(A.prices).map(s=>'<option '+(s==S?'selected':'')+'>'+s+'</option>').join('')+'</select>'+btn('Export JSON',"download('Saarthi-'+A.id+'.json',JSON.stringify({analysis:A,journal:A.demo?null:J},null,2))",'tiny')+go(10,'New analysis','go')+'</div>'
- let render=[overview,think,()=>box('Ranked by screen status, then distance above the 50-day mean',radar(A.watch)),swing,options,contracts,companies,portfolio,backtests,risks,settings][i]
- document.querySelector('article').innerHTML='<div class="row lead"><div><h1>'+pages[i]+'</h1><p>'+(A.demo?'Practice workspace with invented prices and issuers.':'As-of research only. Check sources and timestamps.')+'</p></div>'+tag(A.blocked?'Review paused':'No live orders',A.blocked?'gold':'')+'</div>'+(SNAP?'<div class=note>Interactive sample · Open Start.cmd in the full release for imports, reruns and local AI.</div>':'')+(A.blocked?'<div class=note>Watchlist suppressed. '+go(9,'Inspect risk checks')+'</div>':'')+render()
+ let render=[overview,think,()=>box('Ranked by screen status, then distance above the 50-day mean',radar(A.watch)),swing,options,contracts,companies,portfolio,backtests,risks,settings,investmentMemo,decisionReplay][i]
+ document.querySelector('article').innerHTML='<div class="row lead"><div><h1>'+pages[i]+'</h1><p>'+(i===12?'A separate one-equity experiment with its own session dates.':A.demo?'Practice workspace with invented prices and issuers.':'As-of research only. Check sources and timestamps.')+'</p></div>'+tag(A.blocked?'Review paused':'No live orders',A.blocked?'gold':'')+'</div>'+(SNAP?'<div class=note>Interactive sample · Open Start.cmd in the full release for imports, reruns and local AI.</div>':'')+(A.filing_mode==='publication'&&i!==12?'<div class=note>'+esc(A.filing_note)+'. Paper journal disabled.</div>':'')+(A.blocked?'<div class=note>Watchlist suppressed. '+go(9,'Inspect risk checks')+'</div>':'')+render()
  if(P==4&&$('contract'))payoff()
  if(P==10)sourceChanged()
  if(SNAP)document.querySelectorAll('button').forEach(b=>{if(/run\(|askModel|halt\(|schedule\(/.test(b.getAttribute('onclick')||''))b.disabled=true})
@@ -149,11 +357,11 @@ async function api(body){
  catch(e){$('err').textContent='Request blocked · '+e.message+'. '+(A?'Previous report remains visible. Check the date.':'');window.scrollTo(0,0)}
  finally{working=false;$('busy').hidden=true}
 }
-function show(x,i){A=x.a;J=x.journal;H=x.halt;saved=x.saved;S=Object.hasOwn(A.prices,S)?S:A.watch[0][0];lastAnswer='';lastQ='';page(i)}
+function show(x,i){tape=null;selectedSession=0;A=x.a;J=x.journal;H=x.halt;saved=x.saved;S=Object.hasOwn(A.prices,S)?S:A.watch[0][0];lastAnswer='';lastQ='';page(i)}
 async function run(same){
  let cfg=Object.fromEntries(['capital','bps','limit','window'].map(k=>[k,Number($(k).value)]))
  let mode=same?(A.demo?'demo':'saved'):$('mode').value
- let body={op:'run',...cfg,mode,end:same?A.asof:$('end').value,files:{}}
+ let body={op:'run',...cfg,mode,filing_mode:same?(A.filing_mode==='publication'?'publication':'live'):$('filingMode').value,end:same?A.asof:$('end').value,files:{}}
  if(mode=='broker')body.mapping=$('mapping').value
  if(mode=='folder')body.feeds=$('feeds').checked
  if(['broker','upload'].includes(mode))for(let file of $('files').files){

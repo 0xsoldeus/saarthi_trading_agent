@@ -44,7 +44,9 @@ def history(tickers,end):
         time.sleep(1)
     return data
 
-def feed(config,end,manifest):
+def feed(config,end,manifest,*,cutoff=None):
+    if cutoff is not None:
+        check(isinstance(cutoff,datetime) and cutoff.utcoffset() is not None,'RSS cutoff requires a timezone')
     url=config['url']
     u=urlsplit(url)
     check(u.scheme=='https' and u.hostname and not u.username and u.port in (None,443),'HTTPS feed required')
@@ -59,6 +61,7 @@ def feed(config,end,manifest):
         title=item.findtext('title','').strip()
         stamp=parsedate_to_datetime(item.findtext('pubDate',''))
         check(stamp.tzinfo is not None,'Missing RSS time zone')
+        if cutoff is not None and stamp>cutoff:continue
         d=stamp.astimezone(IST).date()
         if d<=end and config['keyword'].casefold() in title.casefold():
             out.append(dict(date=str(d),symbol=symbol(config['symbol']),kind='UNVERIFIED',title=title[:300],source=item.findtext('link') or url))

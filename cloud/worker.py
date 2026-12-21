@@ -70,8 +70,9 @@ class Store:
             if not analysis['demo']:
                 prefix=key.split(':')[0]+':'
                 prior=self.execute('SELECT session_id FROM runs WHERE session_id LIKE ? AND session_id < ? ORDER BY session_id DESC LIMIT 1',(prefix+'%',key)).fetchone()
-                previous=self.find(prior[0])['analysis'].get('scorecard') if prior else None
-                desk.council.track(analysis,previous)
+                previous=self.find(prior[0])['analysis'] if prior else {}
+                desk.council.track(analysis,previous.get('scorecard'))
+                desk.comparison.track(analysis,previous.get('comparison'))
             state=None
             if advance:
                 row=self.execute("SELECT session_id FROM runs WHERE session_id LIKE 'paper:%' ORDER BY seq DESC LIMIT 1").fetchone()
@@ -127,7 +128,7 @@ def ping():
     check(u.scheme=='https' and u.hostname and not u.username and u.port in (None,443),'Use HTTPS')
     inputs.request(http.client.HTTPSConnection(u.hostname,timeout=10),(u.path or '/')+('?'+u.query if u.query else ''))
 
-def read_files(cfg,end,root):
+def read_files(cfg,end,root,*,run_at=None):
     files={}
     for k in desk.FILES:
         path=root/(k+'.csv')
@@ -159,9 +160,10 @@ def read_files(cfg,end,root):
         files['reference']=raw.decode('utf-8-sig')
     if cfg.get('feeds'):
         inbox=inputs.rows(root/'events.csv',{})
+        cutoff=min(run_at or datetime.now(IST),desk.filings.cutoff(end))
         for item in json.loads((root/'feeds.json').read_text('utf8')):
             check(urlsplit(item['url']).hostname in cfg['feed_hosts'],'RSS host outside list')
-            inbox.extend(inputs.feed(item,end,{}))
+            inbox.extend(inputs.feed(item,end,{},cutoff=cutoff))
         if inbox:files['events']=desk.encode(inbox)
     return files
 
@@ -195,8 +197,8 @@ def process(store,cfg,now,root):
     store.db.commit()
     if existing:return existing
     sample=cfg['source']=='demo'
-    files={} if sample else read_files(cfg,now.date(),root)
-    p={**cfg,'mode':'demo' if sample else 'saved','end':str(now.date())}
+    files={} if sample else read_files(cfg,now.date(),root,run_at=now)
+    p={**cfg,'filing_mode':'live','run_at':now,'mode':'demo' if sample else 'saved','end':str(now.date())}
     a,x=launch.make(p,files)
     if not sample:
         check(not a['quality'],'Price or calendar disagreement')

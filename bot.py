@@ -19,7 +19,8 @@ def page(a):
     curve=sim['curve']; low=min(curve); high=max(curve)
     coords=' '.join(f'{i*960/(len(curve)-1):.1f},{105-96*(y-low)/max(1,high-low):.1f}' for i,y in enumerate(curve))
     label='SYNTHETIC DEMO' if a['demo'] else 'HISTORICAL RESEARCH'
-    latest=[list(r.values()) for r in a['options'] if r['date']==a['asof']]
+    keys=('symbol','date','expiry','strike','iv_pct','rank','percentile','skew_pp','delta','gamma','vega','debit','spread_pct','model','forward')
+    latest=[[r[k] for k in keys] for r in a['options'] if r['date']==a['asof']]
     return f"""<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Saarthi · {label}</title><style>
 body{{font:16px system-ui;background:#f5f4ef;color:#132f36;margin:auto;max-width:1100px;padding:4vw}}
@@ -42,7 +43,7 @@ p{{line-height:1.55}}svg{{width:100%;background:white}}small{{color:#506469}} </
 <h2>Watchlist and objections</h2>{table(['Symbol','Review','20d turnover ₹ cr','vs 50d %','vs 200d %','PK list','Reasons'],a['watch'])}
 <p>Review means inspect the underlying evidence. Event coverage is incomplete. A watchlist match never authorizes a trade.</p>
 <h2>Evidence inbox</h2>{table(['Date','Tag','Stage','Headline','Source'],a['events'])}
-<h2>Long straddles · same-date quotes</h2>{table(['Symbol','Date','Expiry','Strike','IV %','Rank','Percentile','Skew pp','Δ','Γ','Vega','Debit ₹','Spread %'],latest)}
+<h2>Long straddles · same-date quotes</h2>{table(['Symbol','Date','Expiry','Strike','IV %','Rank','Percentile','Skew pp','Δ','Γ','Vega','Debit ₹','Spread %','Model','Forward'],latest)}
 <p>One lot. No orders or allocation. Missing values indicate insufficient evidence. See JSON for quote history and fixed-contract marks.</p>
 <h2>Latest simulated fills</h2>{table(['Session','Symbol','Side','Shares','Open ₹','Realized ₹'],sim['trades'][-10:][::-1])}
 <p>Run ID · {a['id']} · See README for assumptions, gaps and data rights.</p></html>"""
@@ -74,7 +75,7 @@ def run(args,custom=None,extra=None):
     if not args.demo:
         quality=evidence.assess(days,book,src.rows(path/'reference.csv',manifest),
             src.rows(path/'sessions.csv',manifest) if (path/'sessions.csv').exists() else None)
-        cutoff=min(now,datetime.combine(end,datetime.max.time(),src.IST))
+        cutoff=min(now,getattr(args,'cutoff',datetime.combine(end,datetime.max.time(),src.IST)))
         contracts=evidence.cases(src.rows(path/'contracts.csv',manifest),cutoff)
     inbox=[]
     for x in events:
@@ -85,7 +86,7 @@ def run(args,custom=None,extra=None):
     if extra is not None:extra.update(days=days,book=book)
     base=replay(days,book)
     stress=replay(days,book,40)
-    snapshots=chain(opts,end)
+    snapshots=chain(opts,end,cutoff=None if args.demo else cutoff)
     halted=base['paused'] or stress['paused'] or Path('HALT').exists()
     watch=[]
     for s,b in book.items():
